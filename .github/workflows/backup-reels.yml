@@ -1,25 +1,43 @@
 name: Make reels without the cloud designer
-# Press "Run workflow" to make today's reels with the ready-made design. Useful as a first test or a spare.
+# Makes today's reels with the ready-made design and sends them to the app for approval. It never posts to Instagram.
+# Start it with "Run workflow", or by pushing scripts for the day into jobs/scripts/.
 on:
+  push: { branches: [main], paths: ["jobs/scripts/**"] }
   workflow_dispatch:
     inputs:
-      jobs: { description: "Job numbers, for example 1 or 1 2 3", default: "1" }
-      upload: { description: "Send them to the app for approval", type: boolean, default: false }
+      jobs: { description: "Job numbers, for example 1 or 1 2 3", default: "1 2 3 4 5" }
+      upload: { description: "Send them to the app for approval", type: boolean, default: true }
 permissions: { contents: read }
+concurrency: reels
 jobs:
-  make:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    outputs: { list: "${{ steps.l.outputs.list }}" }
+    steps:
+      - id: l
+        env: { JOBS: "${{ inputs.jobs || '1 2 3 4 5' }}" }
+        run: echo "list=$(echo "$JOBS" | grep -oE '[1-5]' | sort -u | jq -cR . | jq -cs .)" >> "$GITHUB_OUTPUT"
+  make:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { n: "${{ fromJSON(needs.plan.outputs.list) }}" } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: "3.12", cache: pip }
       - run: bash cloud/setup.sh
-      - name: Make the reels
-        env: { JOBS: "${{ inputs.jobs }}", JOBREELS_VOICE: /opt/jobreels-voice }
-        run: for n in $JOBS; do case "$n" in [1-5]) python -m pipeline.make template "$n";; *) echo "Skipping $n";; esac; done
+      - name: Make the reel
+        env: { N: "${{ matrix.n }}", JOBREELS_VOICE: /opt/jobreels-voice }
+        run: |
+          set -o pipefail
+          python -m pipeline.make template "$N" 2>&1 | tee log.txt || { echo "::error::$(tail -n 12 log.txt | tr '\n' ' ' | cut -c1-900)"; exit 1; }
       - uses: actions/upload-artifact@v7
-        with: { name: reels, path: "out/*/reel.mp4", retention-days: 3 }
-      - if: inputs.upload
-        env: { JOBS: "${{ inputs.jobs }}", APP_URL: "${{ secrets.APP_URL }}", INGEST_TOKEN: "${{ secrets.INGEST_TOKEN }}" }
-        run: for n in $JOBS; do case "$n" in [1-5]) python -m pipeline.make upload "$n";; esac; done
+        with: { name: "reel-${{ matrix.n }}", path: "out/*/reel.mp4", retention-days: 3 }
+      - name: Send it to the app
+        if: github.event_name == 'push' || inputs.upload
+        env: { N: "${{ matrix.n }}", APP_URL: "${{ secrets.APP_URL }}", INGEST_TOKEN: "${{ secrets.INGEST_TOKEN }}" }
+        run: |
+          set -o pipefail
+          python -m pipeline.make upload "$N" 2>&1 | tee log.txt || { echo "::error::$(tail -n 6 log.txt | tr '\n' ' ' | cut -c1-600)"; exit 1; }
+          python -m pipeline.make excel

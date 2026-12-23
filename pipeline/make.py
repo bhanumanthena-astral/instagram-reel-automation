@@ -87,7 +87,7 @@ def caption(s, j, cfg):
 
 def check(n):
     j, d, cfg = job(n), folder(n), store.settings()
-    raw = store.load(d / "script.json", None)
+    raw = store.load(d / "script.json", None) or store.load(store.JOBS / "scripts" / today()["day"] / f"{int(n)}.json", None)   # written by hand or by the designer
     if raw is None: raw = plain(j)
     s, notes = checked(raw, j)
     bg, deep, pop = THEMES[(int(n) + int(today()["day"][-2:] or 0)) % 5]
@@ -123,6 +123,22 @@ def sounds(s, cfg):
            [("click-soft", send + .16, .36), ("pop", send + .36, .36)]
 
 
+def voice_plan(scenes, seconds, spill=.85, end=12.3):
+    """Fits the voice to the picture. A line may run a little into the next scene, as a real voiceover does; the next one then waits for it."""
+    said, free = [], 0
+    for i, options in enumerate(scenes):
+        at = round(max(SLOTS[i][0], free + .06), 2)
+        room = round((SLOTS[i + 1][0] + spill if i + 1 < len(SLOTS) else end) - at, 2)
+        text = next((t for t in options if seconds(t, room) <= room), None)
+        if text is None: continue                                   # better silent for one scene than a stopped reel: the words are on screen
+        said.append((at, room, text)); free = at + seconds(text, room)
+    if not said or cfg_word(scenes) not in said[-1][2].lower(): sys.exit("The line asking for the comment doesn't fit. Shorten the hook.")
+    return said
+
+
+def cfg_word(scenes): return scenes[-1][-1].split()[1].lower()
+
+
 def finish(n):
     from . import audio
     d, cfg = folder(n), store.settings(); s = store.load(d / "script.json", {}); said = s.get("voice_lines")
@@ -131,9 +147,7 @@ def finish(n):
         for (a, b, _), (c, _, _) in zip(said, said[1:]):
             if a + b > c + .01: sys.exit(f"Voice lines overlap at {c} s. Give the earlier one less room.")
     else:
-        said = []
-        for (at, room), options in zip(SLOTS, lines(s, cfg, job(n))):
-            said.append((at, room, next((t for t in options if audio.tts(t, cfg["voice"], room)[2]), options[-1])))
+        said = voice_plan(lines(s, cfg, job(n)), lambda t, room: len(audio.tts(t, cfg["voice"], room)[0]) / audio.SR)
     for _, _, t in said:
         if (why := leaks(t, job(n))): sys.exit(f"A voice line has {why}: {t}")
     notes, _ = audio.mix(d / "silent.mp4", d / "reel.mp4", "locked", said, voice=cfg["voice"], fx=s.get("sound_effects") or sounds(s, cfg))

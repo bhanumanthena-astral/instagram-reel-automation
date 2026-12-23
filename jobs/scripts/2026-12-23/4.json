@@ -1,0 +1,13 @@
+{
+ "hook": "6 months of experience? Try Visa",
+ "role": "Data Engineer",
+ "who": "6 to 24 months of experience",
+ "skills": [
+  "Java",
+  "Python",
+  "Kafka",
+  "Hadoop"
+ ],
+ "tip": "Be ready to explain one data pipeline you built.",
+ "caption": "You'd build and maintain the data pipelines behind Visa's technology, with senior engineers guiding the design. It suits early engineers who have worked with Java, Python or Go."
+}

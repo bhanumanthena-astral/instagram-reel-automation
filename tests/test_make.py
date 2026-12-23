@@ -57,3 +57,14 @@ def test_renderer_makes_a_real_video(tmp_path):
     assert r.returncode == 0, r.stderr
     p = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(tmp_path / "o.mp4")], capture_output=True, text=True).stdout)["streams"][0]
     assert (p["width"], p["height"], p["nb_frames"], p["pix_fmt"]) == (1080, 1920, "15", "yuv420p")
+
+
+def test_a_long_hook_moves_the_voice_instead_of_stopping_the_reel():
+    talk = lambda t, room: len(t) * .062
+    said = make.voice_plan([["Amazon wants twenty twenty eight graduates."], ["SDE Intern."], ["Is this you? CS students.", "Is this you?"], ["It's in Hyderabad. The apply link is in your DM.", "Hyderabad."], ["Comment link for the apply link."]], talk)
+    assert len(said) == 5 and all(a + talk(t, r) <= b + .001 for (a, r, t), (b, _, _) in zip(said, said[1:])) and said[-1][0] + talk(said[-1][2], 0) <= 12.3
+
+
+def test_a_line_that_never_fits_is_left_out_but_the_ask_stays():
+    said = make.voice_plan([["Hook."], ["x" * 200], ["Is this you?"], ["Pune."], ["Comment link for it."]], lambda t, room: len(t) * .062)
+    assert [t for _, _, t in said] == ["Hook.", "Is this you?", "Pune.", "Comment link for it."]

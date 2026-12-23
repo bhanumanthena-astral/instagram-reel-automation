@@ -1,0 +1,12 @@
+{
+ "hook": "Test NVIDIA chips before they exist",
+ "role": "ASIC Verification Engineer",
+ "who": "CS or electronics grads, 0-2 years",
+ "skills": [
+  "C++",
+  "Python",
+  "Verilog"
+ ],
+ "tip": "Revise how DMA, interrupts and device drivers work.",
+ "caption": "You'd build the tools and test frameworks that check NVIDIA's chips before the silicon arrives. It suits strong C++ and Python programmers with up to two years of experience."
+}

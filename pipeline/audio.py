@@ -1,5 +1,5 @@
 """Voice (Kokoro, Apache 2.0, runs on this computer) and sound effects, mixed and laid under a finished reel."""
-import os, subprocess
+import os, re, subprocess
 from pathlib import Path
 import numpy as np
 SR = 48000
@@ -7,17 +7,21 @@ ROOT = Path(__file__).resolve().parent.parent
 MODELS = Path(os.environ.get("JOBREELS_VOICE", ROOT / "voice"))
 SFX = ROOT / "studio"
 _k = None
+_said = {}
 
 
 def tts(text, voice, room):
     """Speaks a line. It is sped up a little, never past 1.18x, when it wouldn't fit its scene."""
     global _k
+    text = re.sub(r"(\d)\s*-\s*(\d)", r"\1 to \2", text)      # "0-2 years" is said "0 to 2 years"
     if _k is None:
         from kokoro_onnx import Kokoro
         _k = Kokoro(str(MODELS / "kokoro-v1.0.onnx"), str(MODELS / "voices-v1.0.bin"))
     for speed in (1.0, 1.06, 1.12, 1.18):
-        a, sr = _k.create(text, voice=voice, speed=speed, lang="en-us")
-        on = np.flatnonzero(np.abs(a) > .012); a = a[max(0, on[0] - 240):on[-1] + 1200]
+        if (text, voice, speed) not in _said:
+            a, sr = _k.create(text, voice=voice, speed=speed, lang="en-us")
+            on = np.flatnonzero(np.abs(a) > .012); _said[text, voice, speed] = a[max(0, on[0] - 240):on[-1] + 1200], sr
+        a, sr = _said[text, voice, speed]
         if len(a) / sr <= room: break
     x = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a)
     f = min(480, len(x) // 4); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)

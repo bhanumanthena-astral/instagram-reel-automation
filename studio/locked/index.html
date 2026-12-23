@@ -37,16 +37,16 @@ html,body{width:1080px;height:1920px;overflow:hidden}
 .strip.hot{background:var(--pop);color:var(--ink)}
 /* the picked card */
 #stage{perspective:2000px;perspective-origin:476px 800px}
-#card{position:absolute;left:65px;top:330px;width:823px;height:860px;transform-style:preserve-3d}
+#card{position:absolute;left:65px;top:330px;width:823px;height:920px;transform-style:preserve-3d}
 .side{position:absolute;inset:0;border-radius:54px;background:var(--paper);backface-visibility:hidden;overflow:hidden}
-#cardSh{position:absolute;left:95px;top:400px;width:763px;height:830px;border-radius:60px;background:var(--deep);filter:blur(46px);opacity:.55}
+#cardSh{position:absolute;left:95px;top:400px;width:763px;height:890px;border-radius:60px;background:var(--deep);filter:blur(46px);opacity:.55}
 .back{transform:rotateY(180deg)}
 .tab{position:absolute;left:0;right:0;top:0;height:128px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 48px;font-weight:700;font-size:46px;letter-spacing:-.02em}
 .tab u{display:block;width:120px;height:26px;border-radius:13px;background:var(--bg);text-decoration:none}
 #co{left:46px;top:178px;font-weight:900;letter-spacing:-.05em;line-height:.9;white-space:nowrap}
 #role{left:48px;top:400px;width:730px;font-weight:700;letter-spacing:-.035em;line-height:1.02}
-#stamp{right:44px;bottom:48px;width:270px;height:270px;border-radius:50%;border:14px solid var(--bg);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:76px;letter-spacing:-.03em;line-height:.95;background:var(--paper)}
-#stamp small{font-size:29px;font-weight:700;letter-spacing:-.01em;margin-top:8px}
+#stamp{right:44px;bottom:34px;width:236px;height:236px;border-radius:50%;border:14px solid var(--bg);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:67px;letter-spacing:-.03em;line-height:.95;background:var(--paper)}
+#stamp small{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-top:8px}
 .need{position:absolute;left:44px;right:36px;display:flex;align-items:center;gap:30px}
 .box{flex:none;width:92px;height:92px;border-radius:26px;border:9px solid var(--ink);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .box em{position:absolute;inset:-9px;background:var(--bg)}
@@ -103,7 +103,7 @@ const size=(e,max,min,ok)=>{let s=max;for(;s>min;s-=2){e.style.fontSize=s+"px";i
 function fit(){
  let h=Math.min(215,860/L.length);const fs=Math.min(...L.map((t,i)=>size($("#h"+i),h*.8,40,e=>e.offsetWidth<=823)));const H=fs*1.24,top=Math.max(300,Math.min(480,770-H*L.length/2));
  L.forEach((t,i)=>{const e=$("#h"+i);e.style.fontSize=fs+"px";e.style.height=H+"px";e.style.top=top+i*(H-2)+"px";});
- $("#co").style.fontStretch="118%";size($("#co"),230,70,e=>e.offsetWidth<=735);const c=$("#co").offsetHeight;$("#role").style.top=178+c+34+"px";size($("#role"),150,46,e=>e.offsetHeight<=2.1*parseFloat(e.style.fontSize)&&e.scrollWidth<=732);
+ $("#co").style.fontStretch="118%";size($("#co"),230,70,e=>e.offsetWidth<=735);const c=$("#co").offsetHeight;$("#role").style.top=178+c+34+"px";size($("#role"),124,46,e=>e.offsetHeight<=2.1*parseFloat(e.style.fontSize)&&e.scrollWidth<=732);
  const step=(860-128-60)/Math.max(3,needs.length);needs.forEach((t,i)=>{const e=$("#n"+i);e.style.top=128+30+i*step+"px";e.style.height=step+"px";size(e.lastChild,i?84:66,38,x=>x.offsetHeight<=2.15*parseFloat(x.style.fontSize)&&x.offsetHeight<=step-14&&x.scrollWidth<=622);});
  size($("#kw"),400,90,e=>[...e.children].reduce((a,x)=>a+x.offsetWidth,0)<=850);
 }

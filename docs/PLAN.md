@@ -7,6 +7,7 @@ This replaces the architecture, reels, posting and OpenReply parts of `SPEC.md`.
 |---|---|---|
 | about 4:40 am | Reads 20 companies' job feeds, keeps the suitable ones, picks 5 (2 Hyderabad, 2 rest of India, 1 abroad), saves an Excel file | GitHub Actions |
 | 5:30 am | Designs and renders 5 reels, checks the facts, sends them for approval | Claude cloud task |
+| Any time | "Make reels without the cloud designer" makes the ready-made reels, by hand or when scripts are added to `jobs/scripts/` | GitHub Actions |
 | When you're up | You tick or cross each reel | The app |
 | 8:30, 12:30, 5:00, 7:30, 9:30 | Checks the job is still open, then posts | The app |
 | All day | Someone comments LINK, they get the apply link by DM | The app |

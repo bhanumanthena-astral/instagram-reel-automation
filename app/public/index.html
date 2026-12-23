@@ -3,7 +3,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FF5230'/%3E%3Cpath d='M8 17l6 6 11-14' fill='none' stroke='%23FFFBF3' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css"></head>
 <body>
-<main id="login" hidden><form><h1>JobReels</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="go">Sign in</button><p role="alert"></p></form></main>
+<main id="login" hidden><form><h1>JobReels</h1><label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 20L20 4"/></svg></button></div><button class="go">Sign in</button><p role="alert"></p></form></main>
 <div id="app" hidden>
 <header><strong>JobReels</strong><nav aria-label="Pages"><a href="#today">Review</a><a href="#queue">Queue</a><a href="#results">Results</a><a href="#settings">Settings</a></nav></header>
 <p id="mode"></p><main id="view" tabindex="-1"></main></div>

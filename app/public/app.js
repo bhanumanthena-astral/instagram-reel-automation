@@ -63,6 +63,8 @@ function draw() {
 }
 function show(inside) { $("#login").hidden = inside; $("#app").hidden = !inside; if (!inside) $("#pw").focus(); }
 async function load() { data = await api("home"); show(true); draw(); }
-$("#login form").addEventListener("submit", async e => { e.preventDefault(); const m = $("#login [role=alert]"); m.textContent = ""; try { await api("login", { password: $("#pw").value }); $("#pw").value = ""; await load(); } catch (x) { m.textContent = x.message; } });
+const peek = on => { $("#pw").type = on ? "text" : "password"; $("#eye").setAttribute("aria-pressed", on); $("#eye").setAttribute("aria-label", on ? "Hide password" : "Show password"); };
+$("#eye").addEventListener("click", () => { peek($("#pw").type === "password"); $("#pw").focus(); });
+$("#login form").addEventListener("submit", async e => { e.preventDefault(); const m = $("#login [role=alert]"); m.textContent = ""; try { await api("login", { password: $("#pw").value }); $("#pw").value = ""; peek(false); await load(); } catch (x) { m.textContent = x.message; } });
 addEventListener("hashchange", () => { if (data) { draw(); scrollTo(0, 0); $("#view").focus({ preventScroll: true }); } });
 load().catch(e => { if ($("#login").hidden) { show(true); $("#view").replaceChildren(empty("The app couldn't load", e.message, el("button", { class: "go", onclick: () => location.reload() }, "Try again"))); } });
