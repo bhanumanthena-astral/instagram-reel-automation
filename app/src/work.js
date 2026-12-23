@@ -55,13 +55,19 @@ export async function publish(env, ig, cfg) {
   } catch (e) { e.unsure ? await hold(db, r.id, "Instagram didn't answer. Trying again in 5 minutes.") : await set(db, r.id, "approved", "failed", e.message); }
 }
 
-const start = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 200);
-/** Finds reels posted by hand from their caption, so comments on them get answered too. Returns how many it linked. */
+const flat = t => String(t || "").replace(/\s+/g, " ").trim(), start = t => flat(t).slice(0, 200);
+/** The same caption, or a rewritten one that names the company and the exact role of only one waiting reel. -1 if unsure. */
+function match(mine, text, day) {
+  const l = mine.map((r, i) => ({ r, i })).filter(x => day >= x.r.day), same = l.find(x => start(x.r.caption).length > 30 && start(x.r.caption) === start(text)); if (same) return same.i;
+  const has = w => w && new RegExp(`(?<![\\p{L}\\p{N}])${flat(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(flat(text)), named = l.filter(x => has(x.r.company) && has(x.r.role));
+  return named.length === 1 ? named[0].i : -1;
+}
+/** Finds reels posted by hand, so comments on them get answered too. Returns how many it linked. */
 export async function adopt(env, ig) {
   const db = env.DB, mine = await all(db, "SELECT id,day,company,role,caption FROM reels WHERE status IN ('review','approved','practised','rejected','failed','expired') AND day>=? ORDER BY day DESC,n", istDay(Date.now() - 7 * DAY)); if (!mine.length) return 0;
   let n = 0;
   for (const m of (await ig.call(`${ig.id}/media`, { query: { fields: "id,caption,permalink,timestamp", limit: "25" } })).data || []) {
-    const at = Date.parse(m.timestamp) || Date.now(), i = mine.findIndex(r => start(r.caption).length > 30 && start(r.caption) === start(m.caption) && istDay(at) >= r.day);
+    const at = Date.parse(m.timestamp) || Date.now(), i = match(mine, m.caption, istDay(at));
     if (i < 0 || await one(db, "SELECT 1 FROM reels WHERE media_id=?", String(m.id))) continue;
     const [r] = mine.splice(i, 1);
     if (await run(db, "UPDATE reels SET status='posted',note='Posted by hand.',slot=NULL,media_id=?,permalink=?,posted_at=?,changed_at=? WHERE id=? AND status IN ('review','approved','practised','rejected','failed','expired')", String(m.id), m.permalink || "", at, Date.now(), r.id)) { n++; await log(db, `Found your post for ${r.company}: ${r.role}`); }

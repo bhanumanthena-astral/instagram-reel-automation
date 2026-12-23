@@ -63,6 +63,13 @@ test("a reel posted by hand is found and its comments are answered", async () =>
   assert.equal(ig.count(/POST 900\/media/), 0); await hook(comment("1")); assert.equal(ig.count(/messages/), 1);
   assert.deepEqual(await (await post("/api/find")).json(), { found: 0 });
 });
+test("a rewritten caption still matches, but only when it names one reel", async () => {
+  const day = new Date(Date.now() + 198e5).toISOString().slice(0, 10), timestamp = new Date().toISOString(), text = { v: "Amazon has opened its SDE Intern role for 2028 graduates." };
+  ig.stop(); ig = fakeInstagram({ "GET 900/media": () => ({ data: [{ id: "m1", caption: text.v, timestamp }] }) });
+  await addReel({ id: `${day}-1`, company: "Amazon", role: "SDE Intern" }); await addReel({ id: `${day}-2`, company: "Visa", role: "Data Engineer" });
+  text.v = "Amazon jobs are open. SDE Internship news."; await tick(env, 30); assert.equal((await status(`${day}-1`)).status, "review");
+  text.v = "Amazon has opened its SDE Intern role for 2028 graduates."; await tick(env, 30); assert.equal((await status(`${day}-1`)).media_id, "m1"); assert.equal((await status(`${day}-2`)).status, "review");
+});
 test("forged comment alerts are refused", async () => { await posted(); assert.equal((await hook(comment("1"), "wrong")).status, 401); });
 test("comments found by checking are answered once DMs are on", async () => {
   ig.stop(); ig = fakeInstagram({ "GET m1/comments": () => ({ data: [{ id: "7", text: "LINK", username: "u7", timestamp: new Date().toISOString() }] }) }); await posted(); assert.equal(ig.count(/messages/), 0);

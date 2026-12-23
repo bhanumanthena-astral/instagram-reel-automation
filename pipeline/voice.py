@@ -132,11 +132,11 @@ def split(a, sr, sentences):
     lo, hi = loud[0], loud[-1]; gaps = [(p, q) for p, q in zip(loud, loud[1:]) if q - p >= 12]          # silences of 0.12 s or more
     need = len(sentences) - 1
     if len(gaps) < need: return None
-    size = [len(x) + 6 + 5 * len(re.findall(r"[:,?!](?= )", x)) for x in sentences]; unit = (hi - lo) / sum(size)      # expected length of each sentence
+    size = [len(x) + 6 + 5 * len(re.findall(r"[:,?!](?= )", x)) + 3 * sum(map(len, re.findall(r"\b[A-Z]{2,4}\b", x))) for x in sentences]; unit = (hi - lo) / sum(size)      # expected length of each sentence
     off = lambda p, q, k: ((q - p) / unit - size[k]) ** 2 / size[k]                                             # how wrong a cut makes it
     row = {-1: (0, [])}; begin = lambda i: lo if i < 0 else gaps[i][1]
     for k in range(need):
-        row = {i: min((c + off(begin(j), g[0], k) - .06 * min(50, g[1] - g[0]), path + [i]) for j, (c, path) in row.items() if j < i) for i, g in enumerate(gaps) if any(j < i for j in row)}
+        row = {i: min((c + off(begin(j), g[0], k) - .15 * min(40, g[1] - g[0]), path + [i]) for j, (c, path) in row.items() if j < i) for i, g in enumerate(gaps) if any(j < i for j in row)}
         if not row: return None
     cuts = [gaps[i] for i in min((c + off(begin(i), hi, need), path) for i, (c, path) in row.items())[1]]
     starts, ends = [lo] + [g[1] for g in cuts], [g[0] for g in cuts] + [hi]
