@@ -1,0 +1,7 @@
+{
+  "name": "jobreels-app",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.js", "preview": "node test/preview.js", "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.102.0" }
+}

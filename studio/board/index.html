@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+ {"id":"title","type":"string","label":"Title","default":"5 early-career jobs open now"},
+ {"id":"companies","type":"string","label":"Companies, split by |","default":"Amazon|Visa|Adobe|Amazon|Visa"},
+ {"id":"roles","type":"string","label":"Roles, split by |","default":"SDE Intern|Data Engineer, 6+ months|Intern FY27|Data Center Security Intern|Data Engineer, 1 to 2 years"},
+ {"id":"places","type":"string","label":"Places, split by |","default":"5 cities|Bengaluru|Bengaluru|Mumbai|Bengaluru"},
+ {"id":"keyword","type":"string","label":"Comment word","default":"LINK"},
+ {"id":"page","type":"string","label":"Page name","default":""},
+ {"id":"ground","type":"color","label":"Wall colour","default":"#0F5647"},
+ {"id":"ink","type":"color","label":"Text on wall","default":"#F8F4EA"},
+ {"id":"lamp","type":"color","label":"Accent","default":"#F2B632"}
+]'>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920"><title>Job departures board</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Mona Sans";src:url("assets/fonts/mona-sans.woff2") format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#15130F}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#15130F;font-family:"Mona Sans"}
+.cam,.fill{position:absolute;inset:0}
+.wall{background:radial-gradient(130% 85% at 42% 24%,color-mix(in oklab,var(--ground),#fff 16%) 0%,var(--ground) 40%,color-mix(in oklab,var(--ground),#000 22%) 100%)}
+.grain{position:absolute;inset:0;background:url(assets/grain.png);opacity:.3;mix-blend-mode:soft-light;z-index:90}
+#cam{perspective:2200px;transform-style:preserve-3d}
+#title{position:absolute;left:90px;top:300px;width:798px;height:160px;font-weight:800;letter-spacing:-.028em;line-height:1;color:var(--ink);text-wrap:balance}
+#case{position:absolute;left:50px;top:484px;width:878px;height:1000px;border-radius:34px;background:linear-gradient(180deg,#2c2922,#17150f 30%,#100e0a);box-shadow:0 60px 90px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.6)}
+#case:before{content:"";position:absolute;left:0;right:0;top:0;height:260px;border-radius:34px 34px 0 0;background:radial-gradient(60% 100% at 40% 0%,rgba(255,240,205,.16),transparent)}
+.row{position:absolute;left:40px;width:798px;height:148px}
+.cells{display:flex;gap:6px}
+.cell{position:relative;width:61px;height:88px;perspective:500px}
+.f{position:absolute;left:0;width:100%;height:50%;overflow:hidden;background:#29261f}
+.f span{position:absolute;left:0;width:100%;height:88px;line-height:88px;text-align:center;font-size:70px;font-weight:800;font-stretch:80%;color:#F8F4EA}
+.hot .f span{color:var(--lamp)}
+.f.t,.f.a{top:0;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#37332a,#292620)}.f.b,.f.c{top:50%;border-radius:0 0 7px 7px;background:linear-gradient(180deg,#201d17,#2d2a22)}
+.f.t span,.f.a span{top:0}.f.b span,.f.c span{top:-44px}
+.f.a{transform-origin:50% 100%;backface-visibility:hidden;z-index:3}.f.c{transform-origin:50% 0;backface-visibility:hidden;z-index:3}
+.pin{position:absolute;left:0;right:0;top:43px;height:2px;background:#0b0a07;z-index:4}
+.info{position:absolute;left:4px;right:4px;top:92px;height:44px;font-size:36px;line-height:44px;font-weight:600;color:#ded5c0;white-space:nowrap}
+.info b{font-weight:700;color:var(--lamp);position:absolute;right:0;top:0}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920" data-fps="30">
+ <div id="wall" class="fill wall clip" data-start="0" data-duration="14" data-track-index="0"></div><div class="grain" data-layout-ignore></div>
+ <div id="stage" class="cam clip" data-start="0" data-duration="14" data-track-index="1" style="z-index:5"><div id="cam">
+   <div id="title">5 early-career jobs open now</div><div id="case" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overflow></div></div></div>
+ <audio id="k0" src="assets/sfx/click-soft.mp3" data-start="0.55" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k1" src="assets/sfx/key-press.mp3" data-start="0.71" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k2" src="assets/sfx/click-soft.mp3" data-start="0.88" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k3" src="assets/sfx/key-press.mp3" data-start="1.05" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k4" src="assets/sfx/click-soft.mp3" data-start="2.10" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k5" src="assets/sfx/key-press.mp3" data-start="2.26" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k6" src="assets/sfx/click-soft.mp3" data-start="2.43" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k7" src="assets/sfx/key-press.mp3" data-start="2.60" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k8" src="assets/sfx/click-soft.mp3" data-start="3.65" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k9" src="assets/sfx/key-press.mp3" data-start="3.81" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k10" src="assets/sfx/click-soft.mp3" data-start="3.98" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k11" src="assets/sfx/key-press.mp3" data-start="4.15" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k12" src="assets/sfx/click-soft.mp3" data-start="5.20" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k13" src="assets/sfx/key-press.mp3" data-start="5.36" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k14" src="assets/sfx/click-soft.mp3" data-start="5.53" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k15" src="assets/sfx/key-press.mp3" data-start="5.70" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k16" src="assets/sfx/click-soft.mp3" data-start="9.60" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k17" src="assets/sfx/key-press.mp3" data-start="9.76" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="k18" src="assets/sfx/click-soft.mp3" data-start="9.93" data-duration="0.15" data-volume="0.6" data-track-index="5"></audio>
+ <audio id="k19" src="assets/sfx/key-press.mp3" data-start="10.10" data-duration="0.15" data-volume="0.5" data-track-index="5"></audio>
+ <audio id="h1" src="assets/sfx/impact-bass-1.mp3" data-start="10.6" data-duration="2" data-volume="0.45" data-track-index="6"></audio>
+</div>
+<script>
+(function(){
+const v=window.__reel?window.__reel.getVariables():{};
+const $=s=>document.querySelector(s),list=s=>String(s||"").split("|").map(x=>x.trim());
+const N=12,R=5,AB=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.&-'@_",FD=.045;
+const co=list(v.companies),ro=list(v.roles),pl=list(v.places),n=Math.min(R,co.length);
+const up=s=>String(s||"").toUpperCase().split("").map(c=>AB.includes(c)?c:" ").join("").slice(0,N);
+$("#title").textContent=v.title;
+const cs=$("#case"),cells=[],infos=[];
+const face=(c)=>{const e=document.createElement("div");e.className="f "+c;const s=document.createElement("span");e.append(s);return e;};
+for(let r=0;r<R;r++){const row=document.createElement("div");row.className="row";row.style.top=(30+r*139)+"px";const w=document.createElement("div");w.className="cells";
+ for(let c=0;c<N;c++){const e=document.createElement("div");e.className="cell";const F=["t","b","a","c"].map(face);F.forEach(f=>e.append(f));const p=document.createElement("div");p.className="pin";e.append(p);w.append(e);
+  cells.push({r,c,e,g:F.map(f=>f.firstChild),a:F[2],d:F[3],k:""});}
+ const i=document.createElement("div");i.className="info";row.append(w,i);cs.append(row);infos.push(i);
+ i.innerHTML="<span></span><b></b>";i.firstChild.textContent=ro[r]||"";i.lastChild.textContent=pl[r]||"";}
+cs.style.height=(30+R*139+20)+"px";
+const kw=up(v.keyword||"LINK");
+const say=["COMMENT",kw,"GET ALL "+n,"APPLY PAGES","IN YOUR DM"];
+/* What each row shows and when it starts turning. The first job is already up on frame one. */
+const plan=r=>[{t:-9,s:r===0?up(co[0]):""},...(r>0&&r<n?[{t:.55+(r-1)*1.55,s:up(co[r])}]:[]),{t:9.6+r*.12,s:say[r]}];
+const steps=cells.map(q=>{let cur=0,out=[];plan(q.r).forEach((p,i)=>{const g=AB.indexOf(p.s.padEnd(N," ")[q.c]);if(i===0){cur=g;out.push({t:p.t,from:g,k:0});return;}
+  /* Real boards walk through the letters in order. Long walks skip ahead so every row lands together. */
+  let k=(g-cur+AB.length)%AB.length;const show=Math.min(k,13);out.push({t:p.t+q.c*.028,from:cur,to:g,k,show});cur=g;});return out;});
+const glyph=(st,i)=>st.k===0?st.from:i<=0?st.from:i>=st.show?st.to:(st.to-(st.show-i)+AB.length*2)%AB.length;
+function draw(t){cells.forEach((q,ix)=>{const S=steps[ix];let st=S[0];for(const x of S)if(t>=x.t)st=x;
+  let i=0,p=0;if(st.show){const u=(t-st.t)/FD;i=Math.min(st.show,Math.floor(u));p=i>=st.show?0:u-i;}
+  const A=AB[glyph(st,i)],B=AB[glyph(st,i+1)],th=180*p*p,key=A+B+(p>0?th.toFixed(0):"-");if(q.k===key)return;q.k=key;
+  const f=p>0;q.g[0].textContent=f?B:A;q.g[1].textContent=A;q.g[2].textContent=A;q.g[3].textContent=B;
+  q.a.style.visibility=f&&th<90?"inherit":"hidden";q.d.style.visibility=f&&th>=90?"inherit":"hidden";
+  q.a.style.transform="rotateX("+(-th)+"deg)";q.d.style.transform="rotateX("+(180-th)+"deg)";});
+ cells.forEach(q=>{const h=q.r===1&&t>9.7;if(q.h!==h){q.h=h;q.e.classList.toggle("hot",h);}});}
+function fit(){let e=$("#title"),s=108;e.style.height="auto";for(;s>40;s-=2){e.style.fontSize=s+"px";if(e.offsetHeight<=168&&e.scrollWidth<=799&&e.offsetHeight<=2*s+4)break;}e.style.height="168px";
+ infos.forEach(i=>{let z=36;for(;z>22;z--){i.style.fontSize=z+"px";if(i.firstChild.offsetWidth+i.lastChild.offsetWidth<=766)break;}});}
+fit();if(document.fonts){document.fonts.load('800 40px "Mona Sans"').then(fit);document.fonts.ready.then(fit);}
+const tl=gsap.timeline({paused:true}),q={t:0};draw(0);
+tl.to(q,{t:14,duration:14,ease:"none",onUpdate:()=>draw(q.t)},0);
+/* One camera: starts close on the first job, eases back as the board fills, then pushes in on the ask. */
+tl.fromTo("#cam",{rotationY:-13,rotationX:5,scale:1.1,transformOrigin:"470px 620px"},{rotationY:0,rotationX:0,scale:1,duration:1.5,ease:"power3.out"},0);
+tl.to("#cam",{rotationY:4,duration:7,ease:"power1.inOut"},1.6).to("#cam",{rotationY:0,duration:.9,ease:"power3.inOut"},9.3);
+infos.forEach((i,r)=>{if(r>0&&r<n)tl.fromTo(i,{clipPath:"inset(0% 100% 0% 0%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:.4,ease:"power3.out"},1.0+(r-1)*1.55);
+ tl.to(i,{opacity:0,duration:.18,ease:"none"},9.45+r*.12);});
+tl.to("#title",{opacity:0,filter:"blur(8px)",duration:.2,ease:"power2.in"},9.4)
+  .call(()=>{},null,9.7);
+const t2=document.createElement("div");t2.id="title2";t2.textContent=v.page?"Follow "+v.page+" and":"Want the links?";t2.style.cssText="position:absolute;left:90px;top:376px;width:798px;font-weight:800;font-size:"+(v.page&&v.page.length>14?62:88)+"px;letter-spacing:-.028em;line-height:1.05;color:var(--ink);opacity:0;white-space:nowrap";$("#cam").append(t2);
+tl.fromTo("#title2",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power4.out"},9.75);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+})();
+</script></body></html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+ {"id":"company","type":"string","default":"Amazon"},
+ {"id":"hook","type":"string","default":"Still in college? Amazon wants you"},
+ {"id":"role","type":"string","default":"SDE Intern"},
+ {"id":"kind","type":"string","default":"Internship"},
+ {"id":"who","type":"string","default":"2028 graduates, CS or related"},
+ {"id":"skills","type":"string","default":"Python|Java|Algorithms"},
+ {"id":"checked","type":"string","default":"23 Dec"},
+ {"id":"wall","type":"string","default":"Amazon~SDE Intern|Visa~Data Engineer|Stripe~Support Associate"},
+ {"id":"place","type":"string","default":"Hyderabad"},
+ {"id":"place_more","type":"string","default":"and 4 more cities"},
+ {"id":"keyword","type":"string","default":"LINK"},
+ {"id":"bg","type":"color","default":"#FF5230"},
+ {"id":"deep","type":"color","default":"#8E1D08"},
+ {"id":"pop","type":"color","default":"#FFD028"}
+]'>
+<head><meta charset="utf-8"><title>Locked apply link</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Mona Sans";src:url("assets/fonts/mona-sans.woff2") format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:"Mona Sans";--ink:#14110F;--paper:#FFFBF3;color:var(--ink)}
+.abs{position:absolute}.fill{position:absolute;inset:0}
+/* wall of today's jobs */
+#wallCam{perspective:1500px;perspective-origin:50% 42%}
+#wall{position:absolute;left:-260px;top:-420px;width:1600px;height:2800px;transform-style:preserve-3d}
+.col{position:absolute;top:0;width:500px}
+.jc{height:250px;margin-bottom:36px;border-radius:34px;background:var(--paper);padding:34px 36px;box-shadow:0 26px 40px color-mix(in srgb,var(--deep) 45%,transparent)}
+.jc b{display:block;font-weight:900;font-stretch:112%;font-size:58px;letter-spacing:-.035em;line-height:1;white-space:nowrap;overflow:hidden}
+.jc i{display:block;font-style:normal;font-weight:600;font-size:34px;line-height:1.16;margin-top:16px;color:#5b534b}
+.jc.k{background:var(--ink)}.jc.k b{color:var(--paper)}.jc.k i{color:#b9afa2}.jc.p{background:var(--pop)}.jc.p i{color:#3a3115}
+#shade{background:var(--bg);opacity:0}
+/* hook */
+.strip{position:absolute;left:65px;height:158px;padding:0 34px;background:var(--ink);color:var(--paper);font-weight:900;letter-spacing:-.04em;white-space:nowrap;display:flex;align-items:center;transform-origin:0 50%;box-shadow:0 0 0 10px var(--bg)}
+.strip.hot{background:var(--pop);color:var(--ink)}
+/* the picked card */
+#stage{perspective:2000px;perspective-origin:476px 800px}
+#card{position:absolute;left:65px;top:330px;width:823px;height:860px;transform-style:preserve-3d}
+.side{position:absolute;inset:0;border-radius:54px;background:var(--paper);backface-visibility:hidden;overflow:hidden}
+#cardSh{position:absolute;left:95px;top:400px;width:763px;height:830px;border-radius:60px;background:var(--deep);filter:blur(46px);opacity:.55}
+.back{transform:rotateY(180deg)}
+.tab{position:absolute;left:0;right:0;top:0;height:128px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 48px;font-weight:700;font-size:46px;letter-spacing:-.02em}
+.tab u{display:block;width:120px;height:26px;border-radius:13px;background:var(--bg);text-decoration:none}
+#co{left:46px;top:178px;font-weight:900;letter-spacing:-.05em;line-height:.9;white-space:nowrap}
+#role{left:48px;top:400px;width:730px;font-weight:700;letter-spacing:-.035em;line-height:1.02}
+#stamp{right:44px;bottom:48px;width:270px;height:270px;border-radius:50%;border:14px solid var(--bg);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:76px;letter-spacing:-.03em;line-height:.95;background:var(--paper)}
+#stamp small{font-size:29px;font-weight:700;letter-spacing:-.01em;margin-top:8px}
+.need{position:absolute;left:44px;right:36px;display:flex;align-items:center;gap:30px}
+.box{flex:none;width:92px;height:92px;border-radius:26px;border:9px solid var(--ink);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.box em{position:absolute;inset:-9px;background:var(--bg)}
+.box svg{position:relative;width:64px;height:64px}
+.need span{font-weight:800;letter-spacing:-.035em;line-height:1.02}
+/* locked location */
+#lock h2{left:65px;top:306px;font-size:150px;font-weight:900;letter-spacing:-.055em;line-height:.9;color:var(--paper)}
+#bar{left:65px;top:496px;width:823px;height:236px;border-radius:44px;background:var(--ink);overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px}
+.g{height:128px;border-radius:16px;background:#2b2622;color:var(--pop);font-weight:900;line-height:128px;text-align:center}
+#more{left:65px;top:752px;width:823px;font-weight:800;font-size:62px;letter-spacing:-.035em;color:var(--paper)}
+#pad{left:65px;top:900px;width:212px;height:270px}
+.q{position:absolute;font-weight:900;color:color-mix(in srgb,var(--bg) 42%,var(--deep));line-height:.8;letter-spacing:-.05em}
+#feed{left:-160px;top:1270px;width:1500px;height:1000px;transform:rotate(-8deg)}#feed .r{display:flex;gap:30px;margin-bottom:30px}#feed .jc{flex:none;width:470px;height:236px;margin:0;box-shadow:none}#feed .jc.p{background:var(--bg)}#feed .jc.p i{color:var(--ink)}
+#dmline{left:318px;top:946px;width:570px;font-weight:900;font-size:92px;letter-spacing:-.045em;line-height:1;color:var(--paper)}#dmline small{display:block;font-size:54px;font-weight:700;letter-spacing:-.03em;margin-top:14px;color:var(--pop)}
+/* ask */
+#ask h2{left:65px;top:300px;font-weight:900;font-size:158px;letter-spacing:-.055em;line-height:.9}
+#kw{left:52px;top:436px;width:850px;height:330px;font-weight:900;letter-spacing:-.06em;line-height:330px;white-space:nowrap}
+#kw span{display:inline-block}
+#caret{left:65px;top:480px;width:16px;height:250px;background:var(--ink);border-radius:8px}
+#dm{left:65px;top:806px;width:823px;height:300px;border-radius:60px 60px 60px 16px;background:var(--ink);color:var(--paper);padding:44px 48px;transform-origin:0 100%}
+#dm p{font-weight:600;font-size:42px;color:#bdb3a6}#dm h3{font-weight:800;font-size:72px;letter-spacing:-.035em;line-height:1.04;margin-top:14px}
+#dm h3 b{color:var(--pop);font-weight:900}
+#note{left:65px;top:1140px;width:823px;font-weight:700;font-size:40px;letter-spacing:-.02em}
+</style></head>
+<body><div id="root" data-duration="12.4" data-fps="30">
+ <div class="fill" id="wallCam"><div id="wall"></div></div>
+ <div class="fill" id="shade"></div>
+ <div class="fill clip" id="hookS" data-start="0" data-duration="2.35"></div>
+ <div class="fill clip" id="stage" data-start="1.95" data-duration="5.25"><div id="cardSh"></div><div id="card">
+   <div class="side front"><div class="tab"><span id="kind"></span><u></u></div><div class="abs" id="co"></div><div class="abs" id="role"></div>
+     <div class="abs" id="stamp">OPEN<small id="chk"></small></div></div>
+   <div class="side back"><div class="tab"><span>Is this you?</span><u></u></div><div id="needs"></div></div></div></div>
+ <div class="fill clip" id="lock" data-start="6.95" data-duration="2.75" style="background:var(--deep)"><div class="q" id="q1" style="font-size:1150px;left:560px;top:1010px;transform:rotate(14deg)">?</div><div class="q" id="q2" style="font-size:640px;left:-60px;top:1330px;transform:rotate(-16deg)">?</div><div class="fill" id="lockIn"><h2 class="abs">Where?</h2><div class="abs" id="bar"></div><div class="abs" id="more"></div>
+   <svg class="abs" id="pad" viewBox="0 0 212 270"><path id="shackle" d="M46 130V88a60 60 0 0 1 120 0v42" fill="none" stroke="#FFFBF3" stroke-width="28" stroke-linecap="round"/><rect x="6" y="122" width="200" height="142" rx="36" fill="var(--pop)"/><circle cx="106" cy="182" r="19" fill="#14110F"/><rect x="97" y="186" width="18" height="42" rx="9" fill="#14110F"/></svg>
+   <div class="abs" id="dmline">Apply link<small>only in your DM</small></div></div></div>
+ <div class="fill clip" id="ask" data-start="9.45" data-duration="4" style="background:var(--pop)"><div class="abs" id="feed"></div><div class="fill" id="askIn"><h2 class="abs">Comment</h2><div class="abs" id="kw"></div><div class="abs" id="caret"></div>
+   <div class="abs" id="dm"><p>Then check your DMs</p><h3>The official <b>apply link</b> is waiting there</h3></div><div class="abs" id="note">Free. Never pay for a job.</div></div></div>
+</div>
+<script>
+(()=>{const v=window.__reel?window.__reel.getVariables():{},$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;},list=s=>String(s||"").split("|").map(x=>x.trim()).filter(Boolean);
+const W=list(v.wall).map(x=>x.split("~")),skills=list(v.skills).slice(0,3),kw=String(v.keyword||"LINK").toUpperCase();
+/* wall: the same real jobs, in three columns that slide past each other */
+[0,1,2].forEach(c=>{const col=el("div","col");col.id="col"+c;col.style.left=c*536+"px";for(let r=0;r<11;r++){const j=W[(r*3+c*2)%W.length],k=(r*2+c*3)%7,d=el("div","jc"+(k===1?" k":k===4?" p":""));d.append(el("b","",j[0]),el("i","",j[1]||""));col.append(d);}$("#wall").append(col);});
+[0,1,2].forEach(k=>{const R=el("div","r");R.id="f"+k;for(let i=0;i<5;i++){const j=W[(i*2+k*5+3)%W.length],m=(i+k*2)%4,d=el("div","jc"+(m===1?" k":m===3?" p":""));d.append(el("b","",j[0]),el("i","",j[1]||""));R.append(d);}$("#feed").append(R);});
+/* hook: split into short lines, the last one in colour */
+const words=String(v.hook).split(/\s+/),L=[];let cur="";for(const w of words){if((cur+" "+w).trim().length>13&&cur){L.push(cur);cur=w;}else cur=(cur+" "+w).trim();}L.push(cur);
+L.forEach((t,i)=>{const s=el("div","strip"+(i===L.length-1?" hot":""),t);s.id="h"+i;$("#hookS").append(s);});
+$("#kind").textContent=v.kind;$("#co").textContent=v.company;$("#role").textContent=v.role;$("#chk").textContent="on "+v.checked;
+const needs=[v.who,...skills].filter(Boolean);needs.forEach((t,i)=>{const d=el("div","need");d.id="n"+i;d.innerHTML='<div class="box"><em></em><svg viewBox="0 0 64 64"><path d="M10 34 26 50 54 14" fill="none" stroke="#FFFBF3" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" /></svg></div>';d.append(el("span","",t));$("#needs").append(d);});
+const P=[...String(v.place||"India").toUpperCase()].slice(0,16),tw=Math.min(94,Math.floor((775-8*(P.length-1))/P.length));P.forEach(()=>{const g=el("div","g");g.style.width=tw+"px";g.style.fontSize=Math.min(96,tw*1.16)+"px";$("#bar").append(g);});$("#more").textContent=v.place_more||"";
+[...kw].forEach(c=>$("#kw").append(el("span","",c)));
+const size=(e,max,min,ok)=>{let s=max;for(;s>min;s-=2){e.style.fontSize=s+"px";if(ok(e))break;}return s;};
+function fit(){
+ let h=Math.min(215,860/L.length);const fs=Math.min(...L.map((t,i)=>size($("#h"+i),h*.8,40,e=>e.offsetWidth<=823)));const H=fs*1.24,top=Math.max(300,Math.min(480,770-H*L.length/2));
+ L.forEach((t,i)=>{const e=$("#h"+i);e.style.fontSize=fs+"px";e.style.height=H+"px";e.style.top=top+i*(H-2)+"px";});
+ $("#co").style.fontStretch="118%";size($("#co"),230,70,e=>e.offsetWidth<=735);const c=$("#co").offsetHeight;$("#role").style.top=178+c+34+"px";size($("#role"),150,46,e=>e.offsetHeight<=2.1*parseFloat(e.style.fontSize)&&e.scrollWidth<=732);
+ const step=(860-128-60)/Math.max(3,needs.length);needs.forEach((t,i)=>{const e=$("#n"+i);e.style.top=128+30+i*step+"px";e.style.height=step+"px";size(e.lastChild,i?84:66,38,x=>x.offsetHeight<=2.15*parseFloat(x.style.fontSize)&&x.offsetHeight<=step-14&&x.scrollWidth<=622);});
+ size($("#kw"),400,90,e=>[...e.children].reduce((a,x)=>a+x.offsetWidth,0)<=850);
+}
+fit();document.fonts.ready.then(fit);document.fonts.load('900 40px "Mona Sans"').then(fit);
+
+const tl=gsap.timeline({paused:true});
+/* The wall never stops: one clock drives it, fast at first, easing down when a card is chosen, back up at the end so the loop joins. */
+const q={d:0};const wall=()=>{const d=q.d;gsap.set("#col0",{y:-260-d});gsap.set("#col1",{y:-900+d*.8});gsap.set("#col2",{y:-200-d*.62});};wall();
+gsap.set("#wall",{rotationX:24,rotationZ:-13,rotationY:-8,transformOrigin:"50% 45%"});
+tl.to(q,{d:430,duration:2.0,ease:"none",onUpdate:wall},0).to(q,{d:560,duration:1.6,ease:"power3.out",onUpdate:wall},2.0).to(q,{d:640,duration:3.4,ease:"sine.inOut",onUpdate:wall},3.6);
+tl.fromTo("#wallCam",{scale:1.16},{scale:1,duration:1.9,ease:"power2.out"},0);
+/* hook: first line is up on frame one, the rest slam in on the beat */
+L.forEach((t,i)=>{if(i>1)tl.fromTo("#h"+i,{x:-300,scaleX:.4,opacity:0,skewX:14},{x:0,scaleX:1,opacity:1,skewX:0,duration:.34,ease:"back.out(1.5)"},.12+(i-2)*.17);else tl.fromTo("#h"+i,{scale:1.14,rotation:-2},{scale:1,rotation:0,duration:.3,ease:"back.out(2)"},0);
+ tl.to("#h"+i,{x:-1000,skewX:-12,duration:.26,ease:"power3.in"},1.86+i*.045);});
+/* one card is pulled out of the wall */
+tl.to("#shade",{opacity:.62,duration:.4,ease:"power2.out"},1.95).to("#wallCam",{scale:1.12,filter:"blur(9px)",duration:.7,ease:"power3.out"},1.95);
+tl.fromTo("#card",{z:-1500,x:210,y:260,rotationX:38,rotationZ:-16,rotationY:-24},{z:0,x:0,y:0,rotationX:0,rotationZ:0,rotationY:0,duration:.72,ease:"back.out(1.15)"},1.98);
+tl.fromTo("#cardSh",{opacity:0,scale:.6},{opacity:.55,scale:1,duration:.6,ease:"power3.out"},2.12);
+tl.fromTo("#co",{yPercent:60,opacity:0},{yPercent:0,opacity:1,duration:.4,ease:"expo.out"},2.1).fromTo("#role",{y:60,opacity:0},{y:0,opacity:1,duration:.42,ease:"expo.out"},2.22);
+tl.fromTo("#stamp",{scale:3,rotation:22,opacity:0},{scale:1,rotation:-13,opacity:1,duration:.2,ease:"power4.in"},3.05)
+  .to("#card",{y:12,rotationZ:.9,duration:.06,ease:"power2.out"},3.25).to("#card",{y:0,rotationZ:0,duration:.34,ease:"elastic.out(1,.45)"},3.31);
+tl.to("#card",{scale:1.035,duration:.75,ease:"sine.inOut"},3.55);
+/* it turns over: is this you? */
+tl.to("#card",{rotationY:180,scale:1,duration:.62,ease:"back.inOut(1.2)"},4.12).to("#cardSh",{scaleX:.5,duration:.3,ease:"power2.in"},4.12).to("#cardSh",{scaleX:1,duration:.32,ease:"power2.out"},4.43);
+const step=Math.min(.42,1.45/needs.length);
+needs.forEach((t,i)=>{const a=4.78+i*step;tl.fromTo("#n"+i+" span",{x:70,opacity:0},{x:0,opacity:1,duration:.3,ease:"expo.out"},a-.1).fromTo("#n"+i+" .box",{scale:.7},{scale:1,duration:.34,ease:"back.out(3)"},a+.08)
+ .fromTo("#n"+i+" em",{scale:0,borderRadius:"50%"},{scale:1,borderRadius:"0%",duration:.2,ease:"power3.out"},a+.08).fromTo("#n"+i+" path",{strokeDashoffset:1.02},{strokeDashoffset:0,duration:.2,ease:"power2.out"},a+.14);});
+/* where? the place spins up, then the apply link gets locked */
+tl.fromTo("#lock",{clipPath:"circle(0% at 44% 44%)"},{clipPath:"circle(125% at 44% 44%)",duration:.46,ease:"power3.inOut"},6.95);
+tl.fromTo("#lock h2",{y:90,opacity:0},{y:0,opacity:1,duration:.36,ease:"expo.out"},7.16).fromTo("#bar",{scaleX:.3,opacity:0},{scaleX:1,opacity:1,duration:.42,ease:"back.out(1.3)"},7.22);
+const AB="ABCDEFGHIKLMNOPRSTUVY",u={t:0},G=$$(".g"),roll=()=>G.forEach((g,i)=>{const stop=.42+i*.42/P.length,t=u.t,k=Math.floor(t*22+i*7);g.textContent=t>=stop?P[i]:AB[(k*7+i*5)%AB.length];g.style.background=t>=stop?"var(--pop)":"#2b2622";g.style.color=t>=stop?"#14110F":"var(--pop)";});roll();
+tl.to(u,{t:2.4,duration:2.4,ease:"none",onUpdate:roll},7.2);
+tl.fromTo("#pad",{y:1100,rotation:24},{y:0,rotation:0,duration:.4,ease:"back.out(1.3)"},7.78).fromTo("#shackle",{y:-34},{y:0,duration:.08,ease:"power4.in"},8.18)
+  .to("#lockIn",{y:14,duration:.05,ease:"power2.out"},8.2).to("#lockIn",{y:0,duration:.35,ease:"elastic.out(1,.4)"},8.25);
+tl.fromTo("#more",{y:40,opacity:0},{y:0,opacity:1,duration:.32,ease:"expo.out"},7.86);
+tl.fromTo("#dmline",{y:50,opacity:0},{y:0,opacity:1,duration:.36,ease:"back.out(1.8)"},8.42);
+[8.86,8.95,9.04].forEach((t,i)=>tl.to("#pad",{rotation:[7,-7,0][i],duration:.09,ease:"sine.inOut"},t));
+tl.fromTo("#q1",{y:120},{y:-40,duration:2.75,ease:"sine.out"},6.95).fromTo("#q2",{y:-60},{y:50,duration:2.75,ease:"sine.out"},6.95);
+[0,1,2].forEach(k=>tl.fromTo("#f"+k,{x:k%2?-620:0},{x:k%2?-160:-460,duration:2.95,ease:"sine.out"},9.45));
+/* comment to open it */
+tl.fromTo("#ask",{clipPath:"inset(100% 0% 0% 0%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:.4,ease:"expo.inOut"},9.42).to("#lockIn",{y:-240,duration:.4,ease:"expo.in"},9.42);
+tl.fromTo("#ask h2",{y:120,opacity:0},{y:0,opacity:1,duration:.38,ease:"expo.out"},9.68);
+const K=$$("#kw span"),k0=9.98,ks=.085;tl.set("#caret",{opacity:1},9.42);
+K.forEach((s,i)=>tl.fromTo(s,{opacity:0,scale:1.5,yPercent:-8},{opacity:1,scale:1,yPercent:0,duration:.16,ease:"back.out(2.4)"},k0+i*ks));
+tl.to("#caret",{opacity:0,duration:.05,ease:"none"},k0-.02);
+tl.to("#kw",{scale:.95,transformOrigin:"30% 50%",duration:.08,ease:"power2.in"},k0+K.length*ks+.16).to("#kw",{scale:1,duration:.3,ease:"back.out(2.6)"},k0+K.length*ks+.24);
+tl.fromTo("#dm",{scale:.4,opacity:0,y:60},{scale:1,opacity:1,y:0,duration:.44,ease:"back.out(1.45)"},k0+K.length*ks+.34);
+tl.fromTo("#note",{y:30,opacity:0},{y:0,opacity:1,duration:.3,ease:"expo.out"},k0+K.length*ks+.72);
+tl.to("#askIn",{scale:1.02,duration:1.1,ease:"sine.inOut"},11.25);
+tl.to({},{duration:.01},12.39);
+window.__timelines={main:tl};})();
+</script></body></html>

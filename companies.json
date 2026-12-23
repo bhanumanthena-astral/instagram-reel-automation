@@ -1,0 +1,22 @@
+[
+  {"name": "Amazon",     "system": "amazon",          "queries": ["intern", "graduate", "software development engineer I", "support engineer", "data associate", "business analyst", "quality assurance"]},
+  {"name": "Visa",       "system": "workday",         "host": "visa.wd5.myworkdayjobs.com",       "tenant": "visa",       "site": "Visa"},
+  {"name": "Mastercard", "system": "workday",         "host": "mastercard.wd1.myworkdayjobs.com", "tenant": "mastercard", "site": "CorporateCareers"},
+  {"name": "Adobe",      "system": "workday",         "host": "adobe.wd5.myworkdayjobs.com",      "tenant": "adobe",      "site": "external_experienced"},
+  {"name": "NVIDIA",     "system": "workday",         "host": "nvidia.wd5.myworkdayjobs.com",     "tenant": "nvidia",     "site": "NVIDIAExternalCareerSite"},
+  {"name": "Bosch",      "system": "smartrecruiters", "id": "BoschGroup"},
+  {"name": "Groww",      "system": "greenhouse",      "id": "groww"},
+  {"name": "Razorpay",   "system": "greenhouse",      "id": "razorpaysoftwareprivatelimited"},
+  {"name": "Databricks", "system": "greenhouse",      "id": "databricks"},
+  {"name": "Stripe",     "system": "greenhouse",      "id": "stripe"},
+  {"name": "MongoDB",    "system": "greenhouse",      "id": "mongodb"},
+  {"name": "Rubrik",     "system": "greenhouse",      "id": "rubrik"},
+  {"name": "Cloudflare", "system": "greenhouse",      "id": "cloudflare"},
+  {"name": "Zscaler",    "system": "greenhouse",      "id": "zscaler"},
+  {"name": "Okta",       "system": "greenhouse",      "id": "okta"},
+  {"name": "HackerRank", "system": "greenhouse",      "id": "hackerrank"},
+  {"name": "Druva",      "system": "greenhouse",      "id": "druva"},
+  {"name": "InMobi",     "system": "greenhouse",      "id": "inmobi"},
+  {"name": "Meesho",     "system": "lever",           "id": "meesho"},
+  {"name": "CRED",       "system": "lever",           "id": "cred"}
+]

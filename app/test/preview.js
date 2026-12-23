@@ -1,0 +1,8 @@
+// Opens the real app on this computer with a throwaway database and a pretend Instagram: node test/preview.js [video.mp4]
+import { createServer } from "node:http"; import { readFileSync, existsSync } from "node:fs";
+import app from "../src/index.js"; import { fakeInstagram, makeEnv } from "./fake.js"; import { tick } from "../src/work.js";
+const env = makeEnv(), port = 8788, O = `http://localhost:${port}`; env.APP_PASSWORD = "preview-password";
+fakeInstagram(); const h = { authorization: `Bearer ${env.INGEST_TOKEN}` }, go = (p, o) => app.fetch(new Request(O + p, o), env, { waitUntil: x => x });
+const today = JSON.parse(readFileSync(new URL("../../jobs/today.json", import.meta.url), "utf8")), v = process.argv[2];
+for (const j of today.jobs) { const id = `${today.day}-${j.n}`; if (v && existsSync(v)) await go(`/api/ingest/video/${id}`, { method: "PUT", headers: { ...h, "content-length": "1000" }, body: readFileSync(v) }); await go("/api/ingest/reel", { method: "POST", headers: h, body: JSON.stringify({ ...j, id, job_id: "gh:preview:" + j.n, role: j.title.slice(0, 34), who: "See the posting", hook: "Preview", caption: `${j.company}\n\nComment LINK`, check: "https://jobs.test/x" }) }); }
+createServer(async (q, s) => { const b = []; for await (const c of q) b.push(c); const r = await go(q.url, { method: q.method, headers: q.headers, body: b.length ? Buffer.concat(b) : undefined }); const hd = Object.fromEntries(r.headers); if (hd["set-cookie"]) hd["set-cookie"] = hd["set-cookie"].replace(" Secure;", ""); s.writeHead(r.status, hd).end(Buffer.from(await r.arrayBuffer())); if (q.method === "POST") await tick(env, 30); }).listen(port, "127.0.0.1", () => console.log(`${O}  password: ${env.APP_PASSWORD}`));

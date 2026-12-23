@@ -1,0 +1,11 @@
+{
+  "name": "jobreels",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  // No ids on purpose: Cloudflare creates the database and the video storage on the first deploy.
+  "d1_databases": [{ "binding": "DB" }],
+  "kv_namespaces": [{ "binding": "MEDIA" }],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+}

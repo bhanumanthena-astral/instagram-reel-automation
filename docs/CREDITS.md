@@ -1,0 +1,5 @@
+- HyperFrames (Apache 2.0): no longer used for rendering. The sound effects in `studio/*/assets/sfx` come from its bundled library; check its CREDITS file before redistributing them on their own.
+- Kokoro (Apache 2.0): voice.
+- Mona Sans (OFL): type.
+- GSAP: motion in the videos.
+- LottieFiles motion-design-skill (MIT): motion guide in `.claude/skills/motion-design`.

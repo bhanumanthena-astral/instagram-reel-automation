@@ -1,0 +1,29 @@
+name: Find today's jobs
+on:
+  schedule: [{ cron: "7 23 * * *" }]   # 4:37 am in India
+  workflow_dispatch:
+    inputs: { force: { description: "Pick again even if today is done", type: boolean, default: false } }
+permissions: { contents: write }
+concurrency: daily-jobs
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - run: python -m pytest -q
+      - run: python -m pipeline.pick ${{ inputs.force && '--force' || '' }}
+      - name: Save to the repo
+        run: |
+          git config user.name "jobreels-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jobs
+          git diff --cached --quiet || (git commit -qm "Jobs for $(TZ=Asia/Kolkata date +%F)" && git pull -q --rebase && git push -q)
+      - uses: actions/upload-artifact@v7
+        with: { name: jobs-excel, path: jobs/jobs.xlsx, retention-days: 7 }
+      - name: Send the Excel file to the app
+        env: { APP_URL: "${{ secrets.APP_URL }}", INGEST_TOKEN: "${{ secrets.INGEST_TOKEN }}" }
+        run: python -m pipeline.make excel

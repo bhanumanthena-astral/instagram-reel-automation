@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+ {"id":"company","type":"string","label":"Company","default":"Visa"},
+ {"id":"hook","type":"string","label":"Hook","default":"Six months of experience is enough"},
+ {"id":"role","type":"string","label":"Role","default":"Data Engineer"},
+ {"id":"places","type":"string","label":"Places, split by |","default":"Bengaluru"},
+ {"id":"who","type":"string","label":"Who can apply","default":"6 to 24 months of experience"},
+ {"id":"skills","type":"string","label":"Skills, split by |","default":"Java|Python|Kafka|Hadoop"},
+ {"id":"tip","type":"string","label":"Tip","default":"Put one Kafka or Hadoop project at the top of your resume."},
+ {"id":"keyword","type":"string","label":"Comment word","default":"LINK"},
+ {"id":"page","type":"string","label":"Page name","default":""},
+ {"id":"ground","type":"color","label":"Studio colour","default":"#F0A51E"},
+ {"id":"strap","type":"color","label":"Lanyard","default":"#1D1A15"},
+ {"id":"ink","type":"color","label":"Text on studio","default":"#1D1A15"},
+ {"id":"pop","type":"color","label":"Skill colour","default":"#D8431F"}
+]'>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920"><title>Job badge</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Mona Sans";src:url("assets/fonts/mona-sans.woff2") format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1D1A15}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#1D1A15;font-family:"Mona Sans";color:#1D1A15;--paper:#F8F4EA;--dark:#1D1A15}
+.scene,.cam,.fill{position:absolute;inset:0}
+.studio{background:radial-gradient(130% 85% at 38% 26%,color-mix(in oklab,var(--ground),#fff 20%) 0%,var(--ground) 38%,color-mix(in oklab,var(--ground),#000 7%) 66%,color-mix(in oklab,var(--ground),#000 18%) 100%)}
+.grain{position:absolute;inset:0;background:url(assets/grain.png);opacity:.30;mix-blend-mode:soft-light;z-index:90;pointer-events:none}
+.t{position:absolute;left:90px;width:798px}
+.lab{font-weight:600;font-size:40px;line-height:1.2}
+.big{font-weight:800;line-height:1;letter-spacing:-.025em;text-wrap:balance}
+/* badge */
+.rig{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px -900px;perspective:1700px}
+.strap{position:absolute;left:492px;top:-300px;width:96px;height:560px;background:
+ repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 3px,transparent 3px 8px),linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 22%,rgba(255,255,255,.04) 74%,rgba(0,0,0,.38)),var(--strap);box-shadow:26px 18px 34px rgba(0,0,0,.22)}
+.clasp{position:absolute;left:508px;top:236px;width:64px;height:88px;border-radius:14px;background:linear-gradient(95deg,#6d6a65,#f3f1ec 30%,#a9a59d 52%,#eceae5 70%,#77736c);box-shadow:0 8px 14px rgba(0,0,0,.35)}
+.clasp:after{content:"";position:absolute;left:18px;top:24px;width:28px;height:40px;border-radius:14px;border:6px solid #57534c}
+.cardShadow{position:absolute;left:220px;top:290px;width:640px;height:600px;border-radius:44px;background:rgba(0,0,0,.42);filter:blur(38px)}
+.card{position:absolute;left:220px;top:284px;width:640px;height:606px;transform-style:preserve-3d;transform-origin:50% 0}
+.edge,.face{position:absolute;inset:0;border-radius:40px}
+.edge{background:#cfc8b8}
+.face{background:linear-gradient(160deg,#fff 0%,var(--paper) 55%,#ece5d5 100%);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.8)}
+.slot{position:absolute;left:250px;top:20px;width:140px;height:24px;border-radius:12px;background:#58524780;box-shadow:inset 0 4px 6px rgba(0,0,0,.45)}
+.band{position:absolute;left:0;top:64px;width:100%;height:186px;background:var(--strap);color:var(--strapInk,var(--paper));display:flex;align-items:center;padding:0 40px}
+.co{font-weight:900;font-stretch:115%;letter-spacing:-.03em;white-space:nowrap;line-height:1}
+.photo{position:absolute;left:40px;top:286px;width:200px;height:244px;border-radius:20px;background:linear-gradient(180deg,#d9d1c0,#c4baa5);overflow:hidden}
+.photo i{position:absolute;left:58px;top:50px;width:84px;height:92px;border-radius:50%;background:#8f8570}
+.photo b{position:absolute;left:18px;top:158px;width:164px;height:150px;border-radius:82px 82px 0 0;background:#8f8570}
+.nm{position:absolute;left:272px;top:290px;width:330px;font-weight:800;font-size:56px;letter-spacing:-.025em;line-height:1.02}
+.rl{position:absolute;left:272px;top:416px;width:330px;font-weight:600;font-size:36px;line-height:1.14;color:#5d5444}
+.bars{position:absolute;left:272px;top:512px;width:250px;height:26px;background:repeating-linear-gradient(90deg,#1D1A15 0 4px,transparent 4px 9px,#1D1A15 9px 11px,transparent 11px 18px,#1D1A15 18px 25px,transparent 25px 30px)}
+.gloss{position:absolute;top:-40%;left:0;width:46%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75) 48%,rgba(255,255,255,.2) 60%,transparent)}
+#paper{background:var(--paper)}
+#skillsG{background:var(--pop)}
+#tipG{background:var(--dark)}
+.rule{position:absolute;left:90px;width:798px;height:5px;background:#1D1A15;transform-origin:0 50%}
+.sk{position:absolute;left:90px;white-space:nowrap;font-weight:900;color:var(--paper);line-height:.86;letter-spacing:-.03em;transform-origin:0 50%}
+#tipT{color:var(--paper)}#tipL{color:color-mix(in srgb,var(--ground),#fff 25%)}
+.w{display:inline-block}
+.bigbars{position:absolute;left:-30px;top:1400px;width:1150px;height:560px;background:repeating-linear-gradient(90deg,#1D1A15 0 22px,transparent 22px 48px,#1D1A15 48px 58px,transparent 58px 96px,#1D1A15 96px 134px,transparent 134px 160px);transform-origin:50% 100%}
+.bust{position:absolute;left:140px;top:1330px;width:800px;height:900px}
+.bust i,.bust b{position:absolute;background:color-mix(in oklab,var(--pop),#000 16%)}
+.bust i{left:255px;top:0;width:290px;height:320px;border-radius:50%}.bust b{left:20px;top:370px;width:760px;height:700px;border-radius:380px 380px 0 0}
+#tipG:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 26px,transparent 26px 66px)}
+.say{position:absolute;left:90px;top:776px;width:798px;font-size:70px;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:var(--ink);white-space:nowrap}
+/* chat */
+.comp{position:absolute;left:90px;top:882px;width:798px;height:132px;border-radius:66px;background:var(--paper);box-shadow:0 22px 44px rgba(0,0,0,.26)}
+.ph,.ty{position:absolute;left:52px;top:0;line-height:132px;font-size:58px;font-weight:600;white-space:nowrap}
+.ph{color:#8a8069}.ty{font-weight:800}
+.send{position:absolute;right:18px;top:18px;width:96px;height:96px;border-radius:48px;background:var(--pop)}
+.send svg{position:absolute;left:24px;top:24px}
+.dm{position:absolute;left:90px;top:1042px;width:798px;height:196px;border-radius:44px 44px 44px 12px;background:var(--dark);color:var(--paper);padding:34px 44px;transform-origin:0 100%;box-shadow:0 22px 44px rgba(0,0,0,.26)}
+.dm p{font-size:38px;font-weight:600;line-height:1.2;color:#cfc6b2}.dm h3{font-size:58px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:6px}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1080" data-height="1920" data-fps="30">
+
+  <div id="s1" class="scene clip" data-start="0" data-duration="2.97" data-track-index="0" style="z-index:5">
+    <div class="cam" id="cam1"><div class="fill studio" id="bg1"></div><div class="grain"></div>
+      <div class="rig" id="rig1"></div>
+      <div class="t big" id="hook" style="top:930px;height:286px;color:var(--ink)" data-fit="110,3,286" data-var-text="hook">Six months of experience is enough</div>
+    </div></div>
+
+  <div id="s2" class="scene clip" data-start="2.8" data-duration="3.3" data-track-index="1" style="z-index:6">
+    <div class="fill" id="paper"></div><div class="bigbars" id="bb" data-layout-ignore></div><div class="grain"></div>
+    <div class="cam" id="cam2">
+      <div class="t lab" id="roleL" style="top:300px;color:#6d6350">The role</div>
+      <div class="t big" id="role" style="top:356px;height:400px" data-fit="190,3,400" data-var-text="role">Data Engineer</div>
+      <div class="rule" id="r1" style="top:790px"></div>
+      <div class="t big" id="place" style="top:818px;height:150px" data-fit="104,2,150">Bengaluru</div>
+      <div class="rule" id="r2" style="top:1000px"></div>
+      <div class="t lab" id="whoL" style="top:1026px;color:#6d6350">Who can apply</div>
+      <div class="t big" id="who" style="top:1086px;height:150px" data-fit="72,2,150" data-var-text="who">6 to 24 months of experience</div>
+    </div></div>
+
+  <div id="s3" class="scene clip" data-start="6.1" data-duration="2.4" data-track-index="0" style="z-index:7">
+    <div class="fill" id="skillsG"></div><div class="bust" id="bust" data-layout-ignore><i></i><b></b></div><div class="grain"></div>
+    <div class="cam" id="cam3"><div class="t lab" id="skL" style="top:300px;color:var(--paper);font-size:46px">Put these on your resume</div></div></div>
+
+  <div id="s4" class="scene clip" data-start="8.5" data-duration="3.7" data-track-index="1" style="z-index:8">
+    <div class="fill" id="tipG"></div><div class="grain"></div>
+    <div class="cam" id="cam4"><div class="t lab" id="tipL" style="top:300px;font-size:46px">Before you apply</div>
+      <div class="t big" id="tipT" style="top:390px;height:840px;line-height:1.06" data-fit="138,7,840"></div></div></div>
+
+  <div id="s5" class="scene clip" data-start="12.2" data-duration="3.8" data-track-index="0" style="z-index:9">
+    <div class="fill studio"></div><div class="grain"></div>
+    <div class="cam" id="cam5"><div class="rig" id="rig5"></div></div>
+    <div class="cam" id="chat"><div class="say" id="say">Want it? Comment LINK</div>
+      <div class="comp" id="comp"><span class="ph" id="ph">Add a comment</span><span class="ty" id="ty"></span>
+        <div class="send" id="send"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#F8F4EA" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 41V8M9 23 24 8l15 15"/></svg></div></div>
+      <div class="dm" id="dm"><p id="dmP">Then check your DMs</p><h3 id="dmH">Official apply page</h3></div>
+    </div></div>
+
+  <audio id="a1" src="assets/sfx/whoosh.mp3" data-start="2.62" data-duration="0.57" data-volume="0.5" data-track-index="5"></audio>
+  <audio id="a2" src="assets/sfx/whoosh-short.mp3" data-start="5.96" data-duration="0.57" data-volume="0.4" data-track-index="5"></audio>
+  <audio id="a3" src="assets/sfx/whoosh-short.mp3" data-start="8.36" data-duration="0.57" data-volume="0.4" data-track-index="5"></audio>
+  <audio id="a4" src="assets/sfx/impact-bass-1.mp3" data-start="12.23" data-duration="2" data-volume="0.55" data-track-index="5"></audio>
+  <audio id="a5" src="assets/sfx/pop.mp3" data-start="13.63" data-duration="0.72" data-volume="0.6" data-track-index="6"></audio>
+  
+</div>
+<script>
+(function(){
+const v=Object.assign({},window.__reel?window.__reel.getVariables():{});
+const $=s=>document.querySelector(s),D=Math.PI/180;
+const list=s=>String(s||"").split("|").map(x=>x.trim()).filter(Boolean);
+const badge=`<div class="strap"></div><div class="cardShadow"></div><div class="card">
+ ${[14,11,8,5,2].map(z=>`<div class="edge" style="transform:translateZ(-${z}px)"></div>`).join("")}
+ <div class="face"><div class="slot"></div><div class="band"><span class="co"></span></div>
+ <div class="photo"><i></i><b></b></div><div class="nm">Your name here</div><div class="rl"></div><div class="bars"></div><div class="gloss" data-layout-ignore></div></div></div><div class="clasp"></div>`;
+["#rig1","#rig5"].forEach(r=>{$(r).innerHTML=badge;$(r+" .co").textContent=v.company;$(r+" .rl").textContent=v.role;});
+/* readable name on any lanyard colour */
+const hx=String(v.strap).replace("#",""),lum=[0,2,4].map(i=>parseInt(hx.substr(i,2),16)).reduce((a,c,i)=>a+c*[.3,.59,.11][i],0);$("#root").style.setProperty("--strapInk",lum>140?"#1D1A15":"#F8F4EA");
+const places=list(v.places),skills=list(v.skills);
+$("#place").textContent=places.length>3?places.slice(0,2).join(", ")+" +"+(places.length-2)+" cities":places.length?places.join(", ").replace(/, ([^,]*)$/," or $1"):"India";
+$("#tipT").innerHTML="";String(v.tip).split(/\s+/).forEach((w,i)=>{if(i)$("#tipT").append(" ");const s=document.createElement("span");s.className="w";s.textContent=w;$("#tipT").append(s);});
+const rows=skills.slice(0,4);
+rows.forEach((k,i)=>{const e=document.createElement("div");e.className="sk";e.id="sk"+i;e.textContent=k;$("#cam3").append(e);});
+if(!rows.length){$("#skL").textContent="Check this before you start";const e=document.createElement("div");e.className="t big";e.id="qual";e.textContent=v.who;e.dataset.fit="150,6,800";e.style.cssText="top:380px;height:800px;color:var(--paper);line-height:1.04";$("#cam3").append(e);}
+$("#say").textContent="Want it? Comment "+(v.keyword||"LINK");$("#dmP").textContent=v.page?"Follow "+v.page+", then check your DMs":"Then check your DMs";
+
+/* Fit type to its box once the font is in. Only sizes change, never the timeline. */
+function fit(){
+ document.querySelectorAll("[data-fit]").forEach(e=>{const [mx,ln,h]=e.dataset.fit.split(",").map(Number);let s=mx;const lh=parseFloat(getComputedStyle(e).lineHeight)/parseFloat(getComputedStyle(e).fontSize)||1;
+  e.style.height="auto";for(;s>30;s-=2){e.style.fontSize=s+"px";if(e.offsetHeight<=Math.min(h,ln*s*lh+4)&&e.scrollWidth<=e.clientWidth+1)break;}e.style.height=h+"px";});
+ document.querySelectorAll(".co").forEach(e=>{let s=124;for(;s>34;s-=2){e.style.fontSize=s+"px";if(e.offsetWidth<=560)break;}});
+ document.querySelectorAll(".rl").forEach(e=>{let s=36;for(;s>24;s-=1){e.style.fontSize=s+"px";if(e.offsetHeight<=78)break;}});
+ const maxH=(836-34*(rows.length-1))/rows.length;let y=388;
+ rows.forEach((k,i)=>{const e=$("#sk"+i);let best=null;for(const w of [75,82,90,100,112,125]){e.style.fontStretch=w+"%";e.style.fontSize="100px";const s=Math.min(100*790/e.offsetWidth,maxH/.86,250);const W=e.offsetWidth*s/100;if(!best||W*s*s>best.a)best={a:W*s*s,w,s};}
+  e.style.fontStretch=best.w+"%";e.style.fontSize=best.s+"px";e.style.top=y+"px";y+=best.s*.86+34;});
+}
+fit();if(document.fonts){document.fonts.load('800 40px "Mona Sans"').then(fit);document.fonts.ready.then(fit);}
+
+const tl=gsap.timeline({paused:true});
+/* S1: the badge is still swinging from being let go. One damped swing, then still. */
+const hang=(r,t0,len,amp,ry)=>{const q={t:0},rig=$(r),card=$(r+" .card"),sh=$(r+" .cardShadow"),gl=$(r+" .gloss");
+ const draw=()=>{const t=q.t,e=Math.exp(-t*1.55),a=amp*e*Math.cos(t*3.7),y=ry*e*Math.cos(t*3.1+.4)-5*(1-e);
+  gsap.set(rig,{rotation:a});gsap.set(card,{rotationY:y,rotationX:2.5*e*Math.sin(t*4),rotation:a*.35});gsap.set(sh,{x:34-y*1.5,y:44,rotation:a*.35});
+  gsap.set(gl,{x:-420+1500*Math.min(1,Math.max(0,(t-.35)/1.15)),skewX:-16});};
+ draw();tl.to(q,{t:len,duration:len,ease:"none",onUpdate:draw},t0);};
+hang("#rig1",0,2.95,3.6,-30);
+/* dive into the card: its paper becomes the next ground */
+tl.to("#cam1",{scale:7,transformOrigin:"640px 720px",duration:.42,ease:"power3.in"},2.5).to("#hook",{opacity:0,duration:.14,ease:"none"},2.5)
+  .fromTo("#paper",{opacity:0},{opacity:1,duration:.12,ease:"none"},2.8);
+/* S2 */
+tl.fromTo("#cam2",{scale:.8,opacity:0,filter:"blur(12px)"},{scale:1,opacity:1,filter:"blur(0px)",transformOrigin:"540px 700px",duration:.5,ease:"expo.out"},2.9);
+tl.fromTo("#r1",{scaleX:0},{scaleX:1,duration:.5,ease:"expo.out"},3.2).fromTo("#place",{clipPath:"inset(0% 0% 100% 0%)",y:60},{clipPath:"inset(0% 0% -20% 0%)",y:0,duration:.45,ease:"expo.out"},3.28)
+  .fromTo("#r2",{scaleX:0},{scaleX:1,duration:.5,ease:"expo.out"},3.6).fromTo(["#whoL","#who"],{clipPath:"inset(0% 0% 100% 0%)",y:50},{clipPath:"inset(0% 0% -20% 0%)",y:0,duration:.45,stagger:.08,ease:"expo.out"},3.68);
+/* cut the curve, left */
+const cut=(a,b,t)=>{tl.to(a,{x:-230,duration:.3,ease:"power4.in"},t-.3).to(a,{opacity:0,duration:.1,ease:"none"},t-.1)
+  .fromTo(b,{x:230,opacity:.35},{x:0,opacity:1,duration:.34,ease:"power4.out"},t);};
+cut("#cam2","#cam3",6.1);
+rows.forEach((k,i)=>tl.fromTo("#sk"+i,{x:300,opacity:0,filter:"blur(12px)"},{x:0,opacity:1,filter:"blur(0px)",duration:.42,ease:"expo.out"},6.22+i*.27));
+cut("#cam3","#cam4",8.5);
+tl.fromTo("#tipT .w",{color:"#5b5447"},{color:"#F8F4EA",duration:.16,stagger:Math.min(.1,1.0/Math.max(1,document.querySelectorAll("#tipT .w").length)),ease:"none"},8.68);
+/* S4 to S5: pull back, the badge arrives */
+tl.to("#cam4",{scale:.8,filter:"blur(12px)",duration:.22,ease:"power3.in"},11.96).to("#cam4",{opacity:0,duration:.2,ease:"none"},11.98);
+hang("#rig5",12.2,3.78,1.6,16);
+tl.fromTo("#cam5",{scale:1.22,filter:"blur(16px)"},{scale:.82,filter:"blur(0px)",transformOrigin:"540px 150px",duration:.6,ease:"expo.out"},12.2);
+tl.fromTo("#say",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:.2,ease:"power4.out"},12.32);tl.fromTo("#bb",{scaleY:0},{scaleY:1,duration:.6,ease:"expo.out"},3.0).to("#bb",{x:-230,duration:.3,ease:"power4.in"},5.8);tl.fromTo("#bust",{y:420},{y:0,duration:.75,ease:"expo.out"},6.1).to("#bust",{x:-230,duration:.3,ease:"power4.in"},8.2);
+tl.fromTo("#comp",{y:120,opacity:0},{y:0,opacity:1,duration:.45,ease:"expo.out"},12.35);
+const kw=String(v.keyword||"LINK"),step=.08,k0=12.6;
+tl.set("#ph",{opacity:0},k0);
+const ty={n:0};tl.to(ty,{n:kw.length,duration:kw.length*step,ease:"none",onUpdate(){$("#ty").textContent=kw.slice(0,Math.ceil(ty.n-1e-6));}},k0);
+const s0=k0+kw.length*step+.12;
+tl.to("#send",{scale:.8,duration:.08,ease:"power2.in"},s0).to("#send",{scale:1,duration:.22,ease:"back.out(1.7)"},s0+.08);
+tl.fromTo("#dm",{scale:.5,opacity:0,y:40},{scale:1,opacity:1,y:0,duration:.42,ease:"back.out(1.4)"},s0+.3);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+})();
+</script></body></html>

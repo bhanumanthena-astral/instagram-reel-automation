@@ -1,0 +1,25 @@
+name: Make reels without the cloud designer
+# Press "Run workflow" to make today's reels with the ready-made design. Useful as a first test or a spare.
+on:
+  workflow_dispatch:
+    inputs:
+      jobs: { description: "Job numbers, for example 1 or 1 2 3", default: "1" }
+      upload: { description: "Send them to the app for approval", type: boolean, default: false }
+permissions: { contents: read }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
+      - run: bash cloud/setup.sh
+      - name: Make the reels
+        env: { JOBS: "${{ inputs.jobs }}", JOBREELS_VOICE: /opt/jobreels-voice }
+        run: for n in $JOBS; do case "$n" in [1-5]) python -m pipeline.make template "$n";; *) echo "Skipping $n";; esac; done
+      - uses: actions/upload-artifact@v7
+        with: { name: reels, path: "out/*/reel.mp4", retention-days: 3 }
+      - if: inputs.upload
+        env: { JOBS: "${{ inputs.jobs }}", APP_URL: "${{ secrets.APP_URL }}", INGEST_TOKEN: "${{ secrets.INGEST_TOKEN }}" }
+        run: for n in $JOBS; do case "$n" in [1-5]) python -m pipeline.make upload "$n";; esac; done

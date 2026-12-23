@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"jobreels-preview","runtimeExecutable":"node","runtimeArgs":["app/test/preview.js","out/1/reel_no_voice.mp4"],"port":8788}]}
