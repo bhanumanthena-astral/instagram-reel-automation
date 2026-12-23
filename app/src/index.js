@@ -1,6 +1,6 @@
 import { DEFAULTS, all, fail, hmac, init, json, log, one, put, run, same, settings } from "./lib.js";
 import { client, connect, sync } from "./instagram.js";
-import { freeSlot, noteComment, publish, sendDms, tick } from "./work.js";
+import { adopt, freeSlot, noteComment, poll, publish, sendDms, tick } from "./work.js";
 
 const ID = /^\d{4}-\d\d-\d\d-[1-9]$/, WEEKS2 = 14 * 86400, MAX = 24.5 * 1048576;
 const SAFE = { "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" };
@@ -31,6 +31,11 @@ async function video(req, env, id) {
 
 async function ingest(req, env, url, [kind, id]) {
   if (!env.INGEST_TOKEN || !same(await hmac("compare", (req.headers.get("authorization") || "").replace(/^Bearer /, "")), await hmac("compare", env.INGEST_TOKEN))) return fail(401, "Wrong upload token.");
+  if (kind === "usage" && req.method === "POST") {
+    const d = await req.json().catch(() => ({})), ok = v => Number.isFinite(v) && v >= 0 && v < 1e7;
+    if (!/^\d{4}-\d{2}$/.test(d.month || "") || ![d.characters, d.rupees, d.limit].every(ok)) return fail(400, "Those aren't voice totals.");
+    await put(env.DB, "voice_usage", { month: d.month, characters: d.characters, rupees: d.rupees, limit: d.limit, at: Date.now() }); return json({ ok: true });
+  }
   if (kind === "reel" && req.method === "POST") {
     const text = await req.text(); if (text.length > 20000) return fail(413, "Too much text.");
     let d; try { d = JSON.parse(text); } catch { return fail(400, "That isn't JSON."); }
@@ -82,6 +87,10 @@ async function api(req, env, url, ctx, [what, id, act]) {
   const d = await req.json().catch(() => ({}));
   if (what === "connect") try { return json(await connect(env)); } catch (e) { return fail(400, e.message); }
   if (what === "refresh") { const ig = await client(env); if (!ig) return fail(400, "Connect Instagram first."); try { await run(db, "UPDATE reels SET synced_at=0"); await sync(env, ig); return json({ ok: true }); } catch (e) { return fail(502, e.message); } }
+  if (what === "find") {
+    const ig = await client(env); if (!ig) return fail(400, "Connect Instagram first.");
+    try { const found = await adopt(env, ig); if (found) await poll(env, ig, cfg); return json({ found }); } catch (e) { return fail(502, e.message); }
+  }
   if (what === "settings") {
     const ok = { practice: v => typeof v === "boolean", dms: v => typeof v === "boolean", keyword: v => /^[A-Za-z]{2,12}$/.test(v), slots: v => Array.isArray(v) && v.length > 0 && v.length <= 10 && v.every(s => /^([01]\d|2[0-3]):[0-5]\d$/.test(s)), dm_per_hour: v => Number.isInteger(v) && v > 0 && v <= 200, goal: v => Number.isInteger(v) && v > 0 };
     for (const [k, v] of Object.entries(d)) if (!ok[k]?.(v)) return fail(400, `That isn't a valid value for ${k}.`);

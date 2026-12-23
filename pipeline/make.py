@@ -2,9 +2,12 @@
 
 python -m pipeline.make brief            what to make today, in short
 python -m pipeline.make check N          fact-checks out/N/script.json and writes caption and variables
-python -m pipeline.make template N       makes the reel with the ready-made "locked" design (writes a plain script if there isn't one)
+python -m pipeline.make voice N          makes the voiceover (the only step that costs money; lines already bought are free)
+python -m pipeline.make preview N        a free look at the ready-made design: sound effects, estimated timing, no voice (out/N/preview.mp4)
+python -m pipeline.make template N       makes the reel with the ready-made design (writes a plain script if there isn't one)
 python -m pipeline.make finish N         adds voice and sound to out/N/silent.mp4, giving out/N/reel.mp4
 python -m pipeline.make upload N         sends the reel to the app, where it waits for a tick
+python -m pipeline.make usage            sends this month's voice cost to the app
 """
 import json, os, re, subprocess, sys
 from datetime import date
@@ -14,11 +17,18 @@ from .jobs import CITIES, cities, still_open
 
 # ground, deep, pop
 THEMES = [("#FF5230", "#8E1D08", "#FFD028"), ("#6A4DFF", "#24107A", "#C9F24B"), ("#00A884", "#004536", "#FFC93C"), ("#FF7EB6", "#7A1145", "#FFE14A"), ("#2F7BFF", "#0A2C78", "#FF9F2E")]
+DESIGN = "pictogram"      # the ready-made design. "design": "locked" in script.json picks the older one
+# one colour per scene for "pictogram"; the last matches the first so the reel loops
+COLOURS = ["teal|navy|coral|sky|teal", "navy|coral|teal|sky|navy", "coral|navy|sky|teal|coral", "teal|coral|navy|sky|teal", "navy|teal|sky|coral|navy"]
+ICONS = [("chip", r"asic|chip|hardware|silicon|embedded|vlsi|verification|electronic"), ("data", r"data|analy|database|machine learning|scientist"), ("design", r"design|\bux\b|\bui\b|creative"),
+         ("people", r"people|recruit|\bhr\b|support|customer|communicat|success"), ("code", r"software|developer|\bsde\b|engineer|program|web|cloud|devops")]
 FIELDS = ("hook", "role", "who", "tip", "caption")
-SLOTS = [(0.1, 1.85), (2.2, 1.95), (4.3, 2.55), (7.15, 2.25), (9.6, 2.7)]      # voice, for the "locked" design: start, seconds available
 COUNTRIES = {"United States of America": "USA", "United States": "USA", "US": "USA", "USA": "USA", "United Kingdom": "UK", "UK": "UK", **{c: c for c in
              "Germany France Ireland Netherlands Poland Spain Italy Switzerland Sweden Denmark Finland Romania Portugal Czechia Austria Belgium Turkey Israel Egypt China Taiwan Japan Singapore Australia Canada Brazil Mexico Malaysia Thailand Vietnam Indonesia Philippines".split()},
              "South Korea": "South Korea", "Korea": "South Korea", "United Arab Emirates": "UAE", "Saudi Arabia": "Saudi Arabia", "Costa Rica": "Costa Rica", "South Africa": "South Africa", "New Zealand": "New Zealand"}
+
+
+def icon(role): return next((k for k, words in ICONS if re.search(words, role, re.I)), "bag")
 
 
 def today(): return store.load(store.JOBS / "today.json", {"day": "", "jobs": []})
@@ -85,37 +95,137 @@ def caption(s, j, cfg):
             f"Found on the company's careers site on {today()['day']}. Not affiliated with {j['company']}. Never pay anyone for a job.\n\n{' '.join(tags)}")
 
 
-def check(n):
+def check(n, quiet=False):
     j, d, cfg = job(n), folder(n), store.settings()
     raw = store.load(d / "script.json", None) or store.load(store.JOBS / "scripts" / today()["day"] / f"{int(n)}.json", None)   # written by hand or by the designer
     if raw is None: raw = plain(j)
     s, notes = checked(raw, j)
     bg, deep, pop = THEMES[(int(n) + int(today()["day"][-2:] or 0)) % 5]
-    store.save(d / "script.json", {**raw, **s})
+    s = {**raw, **s}; store.save(d / "script.json", s)      # keeps voice_script, design and sound_effects
     store.save(d / "vars.json", {"company": j["company"], "hook": s["hook"], "role": s["role"], "kind": "Internship" if re.search(r"\bintern", j["title"], re.I) else "Early career", "who": s["who"], "skills": "|".join(s["skills"]), "place": place(j)[0], "place_more": place(j)[1],
-                                 "checked": f"{date.fromisoformat(today()['day']):%d %b}".lstrip("0"), "wall": today().get("wall") or f"{j['company']}~{s['role']}", "keyword": cfg["keyword"], "bg": bg, "deep": deep, "pop": pop})
+                                 "checked": f"{date.fromisoformat(today()['day']):%d %b}".lstrip("0"), "wall": today().get("wall") or f"{j['company']}~{s['role']}", "keyword": cfg["keyword"], "bg": bg, "deep": deep, "pop": pop,
+                                 "icon": icon(s["role"]), "colours": COLOURS[(int(n) + int(today()["day"][-2:] or 0)) % len(COLOURS)]})
     (d / "caption.txt").write_text(caption(s, j, cfg), encoding="utf-8")
+    t = store.load(d / "timing.json", None)
+    if t: store.save(d / "vars.json", {**store.load(d / "vars.json", {}), **{k: t[k] for k in ("duration", "warp", "cues")}})
+    if quiet: return s
     for x in notes: print("NOTE", x)
     print(f"Job {n} checked: {s['hook']} | {s['role']} | {s['who']} | {', '.join(s['skills'])} | {s['tip']}")
     return s
 
 
+MAX_SCRIPT = 219                                       # under 220 characters, with the ending
+SCENES = [0, 1.9, 4.12, 6.95, 9.45, 12.4]              # when each scene starts in the "locked" design, and its end
+
+
+def design(s): return "locked" if s.get("design") == "locked" else DESIGN
+
+
+def full_stop(t): return t if t[-1] in ".!?" else t + "."
+
+
+def voice_script(s, j):
+    """The sentences to say, one per scene, without the ending. Shorter wording is chosen when needed; a sentence is never cut."""
+    from . import voice
+    own = s.get("voice_script")
+    if own:
+        own = [full_stop(" ".join(str(x).split())) for x in own if str(x).strip()]; n = len(" ".join(own + [voice.ending()]))
+        if n > MAX_SCRIPT: sys.exit(f"The voice script is {n} characters with the ending. Rewrite it to {MAX_SCRIPT} or fewer.")
+        return own
+    main, more = place(j); skills = s["skills"]; both = lambda x: x[0] if len(x) == 1 else ", ".join(x[:-1]) + " and " + x[-1]
+    middle = ([f"Skills like {both(skills[:3])}."] if len(skills) > 2 else []) + ([f"Skills like {both(skills[:2])}."] if skills else []) + [f"For {s['who']}."]
+    where = ([f"It's in {main} {more}."] if more.startswith("and ") else [f"It's in {main}, {more}."] if more else []) + [f"It's in {main}."]
+    if main == "Outside India": where = ["It's outside India."]
+    for m in middle:
+        for w in where:
+            out = [full_stop(s["hook"]), f"{s['role']} role.", m, w]
+            if len(" ".join(out + [voice.ending()])) <= MAX_SCRIPT: return out
+    sys.exit("The voice script is too long. Shorten the hook, role or who line.")
+
+
+def fit(parts, scenes=SCENES, gap=.14, tail=.55):
+    """parts: seconds of speech per scene. Returns (when each line starts, reel length, warp), so every scene lasts as long as its line.
+    scenes None is for a design that reads the cues itself: no warp."""
+    said, edges, t = [], [0.0], 0.0
+    for i, sec in enumerate(parts):
+        lead = .1 if i == 0 else .06; said.append(round(t + lead, 3))
+        t += max(lead + sec + (tail if i == len(parts) - 1 else gap), .72 * (scenes[i + 1] - scenes[i]) if scenes else 0); edges.append(round(t, 3))
+    end = round(-(-edges[-1] * 30 // 1) / 30, 3); edges[-1] = end; warp = [[0.0, 0.0]]
+    if not scenes: return said, end, []
+    for i in range(len(parts)):
+        real, own = edges[i + 1] - edges[i], scenes[i + 1] - scenes[i]
+        if real > own: warp.append([round(edges[i] + .6 * own, 3), round(scenes[i] + .6 * own, 3)])      # entrances keep their snap; the hold gets longer
+        warp.append([edges[i + 1], scenes[i + 1]])
+    return said, end, warp
+
+
+def voice(n):
+    """The only step that can cost money. Lines already bought are read from disk."""
+    import numpy as np
+    from . import audio, voice as tts
+    d = folder(n); s = check(n); j = job(n); body = voice_script(s, j)
+    for t in body:
+        if (why := leaks(t, j)): sys.exit(f"The voice script has {why}: {t}")
+    print(f"Voice script ({len(' '.join(body + [tts.ending()]))} characters): {' '.join(body + [tts.ending()])}")
+    try: files = [tts.speak(tts.ending()), tts.speak(" ".join(body))]
+    except tts.VoiceStopped as e: tts.show(); sys.exit(f"Stopped: {e}")
+    (end, sr), (a, sr2) = map(tts.samples_of, files); cuts = tts.split(a, sr2, body)
+    if cuts is None: sys.exit("The pauses between sentences weren't clear enough to time the reel. Give the sentences stronger endings, or set voice_script in out/N/script.json.")
+    last = tts.split(end, sr, [tts.ending()])[0]; clips = [a[x:y] for x, y in cuts] + [end[slice(*last)]]
+    scenes = SCENES if len(clips) == len(SCENES) - 1 and design(s) == "locked" and not s.get("reads_cues") else None
+    said, length, warp = fit([len(c) / r for c, r in zip(clips, [sr2] * len(body) + [sr])], scenes)
+    out = np.zeros(int(length * audio.SR) + 1)
+    for c, r, at in zip(clips, [sr2] * len(body) + [sr], said):
+        c = np.interp(np.arange(int(len(c) * audio.SR / r)) * r / audio.SR, np.arange(len(c)), c); k = min(240, len(c) // 4); c[:k] *= np.linspace(0, 1, k); c[-k:] *= np.linspace(1, 0, k)
+        c = c / max(1e-6, np.sqrt(np.mean(c[np.abs(c) > .02] ** 2))) * .13; i = int(at * audio.SR); c = c[:len(out) - i]; out[i:i + len(c)] += c
+    np.save(d / "voice.npy", out.astype("float32"))
+    lines = [{"start": at, "end": round(at + len(c) / r, 3), "text": t} for at, c, r, t in zip(said, clips, [sr2] * len(body) + [sr], body + [tts.ending()])]
+    store.save(d / "timing.json", {"script": " ".join(body), "duration": length, "warp": warp, "cues": lines}); check(n, quiet=True)
+    for c in lines: print(f"  {c['start']:5.2f} to {c['end']:5.2f}  {c['text']}")
+    tts.show()
+
+
+def timing(n):
+    t = store.load(folder(n) / "timing.json", None)
+    if not t or not (folder(n) / "voice.npy").exists(): sys.exit(f"Make the voice first: python -m pipeline.make voice {n}")
+    if t["script"] != " ".join(voice_script(store.load(folder(n) / "script.json", {}), job(n))): sys.exit(f"The words changed after the voice was made. Run: python -m pipeline.make voice {n}")
+    return t
+
+
 def template(n):
-    d = folder(n); check(n)
-    subprocess.run(["node", str(store.ROOT / "render" / "render.mjs"), str(store.ROOT / "studio" / "locked"), str(d / "vars.json"), str(d / "silent.mp4")], check=True)
+    d = folder(n); check(n, quiet=True)
+    t, look = timing(n), design(store.load(d / "script.json", {}))
+    if len(t["cues"]) != 5 or (look == "locked") != bool(t["warp"]): sys.exit("The ready-made design needs four sentences and the ending. If you changed the design, make the voice again (lines already bought are free).")
+    render(look, d / "vars.json", d / "silent.mp4")
     finish(n)
 
 
-def lines(s, cfg, j):
-    """What the voice says in each scene, longest version first."""
-    k = cfg["keyword"].lower()
-    return [[s["hook"] + ".", s["hook"].split(".")[0] + "."], [f"{s['role']}.", "Applications are open."],
-            [f"Is this you? {s['who']}.", "Is this you?"], [f"It's in {place(j)[0]}. The apply link is in your DM.", f"{place(j)[0]}. Link in your DM.", f"{place(j)[0]}."],
-            [f"Comment {k}, and I'll send you the apply link.", f"Comment {k} for the apply link."]]
+def render(look, variables, out):
+    subprocess.run(["node", str(store.ROOT / "render" / "render.mjs"), str(store.ROOT / "studio" / look), str(variables), str(out)], check=True)
+
+
+def preview(n):
+    """Costs nothing: no voice, and the timing is a guess from the length of each line."""
+    from . import audio, voice as tts
+    d = folder(n); s = check(n); lines = voice_script(s, job(n)) + [tts.ending()]
+    if len(lines) != 5: sys.exit("The ready-made design needs four sentences and the ending.")
+    parts = [max(.9, len(t) * .062) for t in lines]; said, length, _ = fit(parts, None)
+    cues = [{"start": a, "end": round(a + p, 3), "text": t} for a, p, t in zip(said, parts, lines)]
+    v = {k: x for k, x in store.load(d / "vars.json", {}).items() if k != "warp"}; store.save(d / "preview.json", {**v, "duration": length, "cues": cues})
+    render(DESIGN, d / "preview.json", d / "preview-silent.mp4"); audio.mix(d / "preview-silent.mp4", d / "preview.mp4", DESIGN, None, cue_sounds(s, store.settings(), cues, length))
+    print(f"Job {n} preview, without voice: {verify(d / 'preview.mp4')}")
+
+
+def cue_sounds(s, cfg, cues, length):
+    """Effects for the "pictogram" design, on the same beats as studio/pictogram/index.html, in real seconds."""
+    at = [0] + [max(0, c["start"] - .12) for c in cues[1:]]; ends = at[1:] + [length]; rows = 1 + min(3, len(s.get("skills", []))); gap = min(.42, max(.12, (ends[2] - at[2] - .75) / rows))
+    follow = cues[4]["start"] + .7 * (cues[4]["end"] - cues[4]["start"]) - .05
+    return [("pop", .02, .2)] + [("whoosh-short" if i % 2 else "whoosh", at[i], .26) for i in range(1, 5)] + [("impact-bass-1", at[1] + .3, .36)] + [("click", at[2] + .32 + i * gap, .3) for i in range(rows)] + \
+           [("impact-bass-1", at[3] + .44, .42)] + [("key-press", at[4] + .26 + i * .085, .32) for i in range(len(cfg["keyword"]))] + [("pop", at[4] + 1.05, .32), ("whoosh-short", follow, .24), ("pop", follow + .2, .28)]
 
 
 def sounds(s, cfg):
-    """Effects for the "locked" design, on the same beats as studio/locked/index.html."""
+    """Effects for the "locked" design, on the same beats as studio/locked/index.html, in the design's own time."""
     rows, k = 1 + min(3, len(s.get("skills", []))), len(cfg["keyword"]); step = min(.42, 1.45 / rows); send = 9.98 + .085 * k
     return [("pop", .02, .22), ("pop", .14, .26), ("whoosh", 1.84, .32), ("impact-bass-1", 3.2, .42), ("whoosh-short", 4.2, .26)] + \
            [("click", 4.88 + i * step, .34) for i in range(rows)] + [("whoosh", 6.9, .34)] + [("key-press", 7.3 + i * .09, .13) for i in range(10)] + \
@@ -123,36 +233,20 @@ def sounds(s, cfg):
            [("click-soft", send + .16, .36), ("pop", send + .36, .36)]
 
 
-def voice_plan(scenes, seconds, spill=.85, end=12.3):
-    """Fits the voice to the picture. A line may run a little into the next scene, as a real voiceover does; the next one then waits for it."""
-    said, free = [], 0
-    for i, options in enumerate(scenes):
-        at = round(max(SLOTS[i][0], free + .06), 2)
-        room = round((SLOTS[i + 1][0] + spill if i + 1 < len(SLOTS) else end) - at, 2)
-        text = next((t for t in options if seconds(t, room) <= room), None)
-        if text is None: continue                                   # better silent for one scene than a stopped reel: the words are on screen
-        said.append((at, room, text)); free = at + seconds(text, room)
-    if not said or cfg_word(scenes) not in said[-1][2].lower(): sys.exit("The line asking for the comment doesn't fit. Shorten the hook.")
-    return said
-
-
-def cfg_word(scenes): return scenes[-1][-1].split()[1].lower()
+def real_time(at, warp):
+    """When a moment of the design happens in the finished reel."""
+    if not warp: return at
+    for (a, x), (b, y) in zip(warp, warp[1:]):
+        if at <= y: return a + (b - a) * (max(at, x) - x) / (y - x) if y > x else b
+    return warp[-1][0]
 
 
 def finish(n):
+    import numpy as np
     from . import audio
-    d, cfg = folder(n), store.settings(); s = store.load(d / "script.json", {}); said = s.get("voice_lines")
-    if said:                                   # a custom design brings its own timing: [[start, seconds, text], ...]
-        said = [(float(a), float(b), str(t)) for a, b, t in said]
-        for (a, b, _), (c, _, _) in zip(said, said[1:]):
-            if a + b > c + .01: sys.exit(f"Voice lines overlap at {c} s. Give the earlier one less room.")
-    else:
-        said = voice_plan(lines(s, cfg, job(n)), lambda t, room: len(audio.tts(t, cfg["voice"], room)[0]) / audio.SR)
-    for _, _, t in said:
-        if (why := leaks(t, job(n))): sys.exit(f"A voice line has {why}: {t}")
-    notes, _ = audio.mix(d / "silent.mp4", d / "reel.mp4", "locked", said, voice=cfg["voice"], fx=s.get("sound_effects") or sounds(s, cfg))
-    late = [t for (_, _, _, ok), (_, _, t) in zip(notes, said) if not ok]
-    if late: sys.exit("These lines are too long for their scene: " + " / ".join(late))
+    d, cfg = folder(n), store.settings(); s, t = store.load(d / "script.json", {}), timing(n); look = design(s)
+    fx = [(a, real_time(float(b), t["warp"]), float(c)) for a, b, c in s.get("sound_effects") or (sounds(s, cfg) if look == "locked" else cue_sounds(s, cfg, t["cues"], t["duration"]))]
+    audio.mix(d / "silent.mp4", d / "reel.mp4", look, np.load(d / "voice.npy").astype(float), fx)
     print(f"Job {n} finished: {verify(d / 'reel.mp4')}")
 
 
@@ -166,8 +260,23 @@ def verify(path):
     return f"{secs:.1f} s, {mb:.1f} MB"
 
 
+def app_login():
+    """The app's address and upload token, from .env on this computer or from GitHub's secrets."""
+    from . import voice as tts
+    return (tts.env("APP_URL") or os.environ.get("APP_URL", "")).rstrip("/"), tts.env("INGEST_TOKEN") or os.environ.get("INGEST_TOKEN", "")
+
+
+def upload_usage():
+    """Sends the month's voice total to the app. Totals only: never the key or the text."""
+    from . import voice as tts
+    base, token = app_login()
+    if not base or not token: print("Add INGEST_TOKEN to .env to show the voice cost in the app."); return
+    u = tts.usage(); r = requests.post(f"{base}/api/ingest/usage", json={k: u[k] for k in ("month", "characters", "rupees", "limit")}, headers={"Authorization": f"Bearer {token}"}, timeout=30)
+    print("The voice cost is up to date in the app." if r.ok else f"The app didn't take the voice cost ({r.status_code}).")
+
+
 def upload(n):
-    base, token = os.environ.get("APP_URL", "").rstrip("/"), os.environ.get("INGEST_TOKEN", "")
+    base, token = app_login()
     if not base.startswith("https://") or not token: sys.exit("Set APP_URL (https) and INGEST_TOKEN first.")
     j, d = job(n), folder(n); verify(d / "reel.mp4"); s = store.load(d / "script.json", {})
     text = (d / "caption.txt").read_text(encoding="utf-8")
@@ -182,10 +291,11 @@ def upload(n):
     r = requests.post(f"{base}/api/ingest/reel", json=meta, headers=h, timeout=60)
     if not r.ok: sys.exit(f"Saving the reel failed ({r.status_code}): {r.text[:200]}")
     print(f"Job {n} is in the app, waiting for a tick.")
+    upload_usage()
 
 
 def upload_excel():
-    base, token = os.environ.get("APP_URL", "").rstrip("/"), os.environ.get("INGEST_TOKEN", "")
+    base, token = app_login()
     if not base or not token: print("APP_URL and INGEST_TOKEN aren't set, so the Excel file stays in GitHub only."); return
     r = requests.put(f"{base}/api/ingest/excel", data=(store.JOBS / "jobs.xlsx").read_bytes(), headers={"Authorization": f"Bearer {token}"}, timeout=60)
     if not r.ok: sys.exit(f"The Excel upload failed ({r.status_code}).")
@@ -197,7 +307,8 @@ def brief():
 
 
 if __name__ == "__main__":
+    for x in (sys.stdout, sys.stderr): x.reconfigure(encoding="utf-8")
     a = sys.argv[1:]
-    if not a or a[0] not in ("brief", "check", "template", "finish", "upload", "excel"): sys.exit(__doc__)
-    if a[0] in ("brief", "excel"): {"brief": brief, "excel": upload_excel}[a[0]]()
+    if not a or a[0] not in ("brief", "check", "voice", "preview", "template", "finish", "upload", "excel", "usage"): sys.exit(__doc__)
+    if a[0] in ("brief", "excel", "usage"): {"brief": brief, "excel": upload_excel, "usage": upload_usage}[a[0]]()
     else: globals()[a[0]](a[1])

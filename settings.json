@@ -2,6 +2,14 @@
   "max_years": 2,
   "keyword": "LINK",
   "page_name": "",
-  "voice": "hf_alpha",
-  "mix": {"hyderabad": 2, "india": 2, "international": 1}
+  "mix": {
+    "hyderabad": 2,
+    "india": 2,
+    "international": 1
+  },
+  "tts": {
+    "speaker": "ishita",
+    "language_code": "en-IN",
+    "pace": 1.1
+  }
 }

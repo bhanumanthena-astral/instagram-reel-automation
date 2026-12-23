@@ -55,6 +55,20 @@ export async function publish(env, ig, cfg) {
   } catch (e) { e.unsure ? await hold(db, r.id, "Instagram didn't answer. Trying again in 5 minutes.") : await set(db, r.id, "approved", "failed", e.message); }
 }
 
+const start = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 200);
+/** Finds reels posted by hand from their caption, so comments on them get answered too. Returns how many it linked. */
+export async function adopt(env, ig) {
+  const db = env.DB, mine = await all(db, "SELECT id,day,company,role,caption FROM reels WHERE status IN ('review','approved','practised','rejected','failed','expired') AND day>=? ORDER BY day DESC,n", istDay(Date.now() - 7 * DAY)); if (!mine.length) return 0;
+  let n = 0;
+  for (const m of (await ig.call(`${ig.id}/media`, { query: { fields: "id,caption,permalink,timestamp", limit: "25" } })).data || []) {
+    const at = Date.parse(m.timestamp) || Date.now(), i = mine.findIndex(r => start(r.caption).length > 30 && start(r.caption) === start(m.caption) && istDay(at) >= r.day);
+    if (i < 0 || await one(db, "SELECT 1 FROM reels WHERE media_id=?", String(m.id))) continue;
+    const [r] = mine.splice(i, 1);
+    if (await run(db, "UPDATE reels SET status='posted',note='Posted by hand.',slot=NULL,media_id=?,permalink=?,posted_at=?,changed_at=? WHERE id=? AND status IN ('review','approved','practised','rejected','failed','expired')", String(m.id), m.permalink || "", at, Date.now(), r.id)) { n++; await log(db, `Found your post for ${r.company}: ${r.role}`); }
+  }
+  return n;
+}
+
 /** Saves a comment that asks for the link. The same person gets one DM per reel, however often they comment. */
 export async function noteComment(db, cfg, me, { id, text, media, user, username, at }) {
   if (!id || !media || !wants(text, cfg.keyword) || user === me?.id || (username && username === me?.username)) return 0;
@@ -103,6 +117,6 @@ async function recheck(db) {
 export async function tick(env, minute = new Date().getUTCMinutes()) {
   const cfg = await settings(env.DB), ig = await client(env);
   if (!ig) { await run(env.DB, "UPDATE reels SET note='Connect Instagram in Settings first.' WHERE status='approved' AND slot<=?", Date.now()); return; }
-  for (const [name, f] of [["Posting", () => publish(env, ig, cfg)], ["Comments", () => poll(env, ig, cfg)], ["DMs", () => sendDms(env, ig, cfg)], ["Job check", () => recheck(env.DB)],
+  for (const [name, f] of [["Finding your posts", () => adopt(env, ig)], ["Posting", () => publish(env, ig, cfg)], ["Comments", () => poll(env, ig, cfg)], ["DMs", () => sendDms(env, ig, cfg)], ["Job check", () => recheck(env.DB)],
     ...(minute < 5 ? [["Numbers", () => sync(env, ig)], ["Token", () => renew(env, ig)]] : [])]) try { await f(); } catch (e) { await log(env.DB, `${name} failed: ${e.message}`); }
 }

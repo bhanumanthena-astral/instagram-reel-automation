@@ -55,6 +55,14 @@ test("one person gets one DM, from either payload shape", async () => {
   await posted(); await put(env.DB, "dms", true); await hook(comment("1")); await hook(comment("1")); await hook(comment("2")); await hook(comment("3", "u2"), "meta-secret", c => c); await hook(comment("4", "u3", "blinking lights")); await hook(comment("5", "900"));
   assert.equal(ig.count(/messages/), 2); const m = ig.calls.find(c => /messages/.test(c.k)).body; assert.deepEqual(m.recipient, { comment_id: "1" }); assert.match(m.message.text, /Bengaluru, India[\s\S]*https:\/\/app\.test\/go\/2026-12-23-1/);
 });
+test("a reel posted by hand is found and its comments are answered", async () => {
+  const caption = "Visa: Data Engineer\n\nYou'd build data pipelines.\n\nComment LINK and I'll DM you the official apply link.", timestamp = new Date().toISOString();
+  ig.stop(); ig = fakeInstagram({ "GET 900/media": () => ({ data: [{ id: "x9", caption: "Holiday photo", timestamp }, { id: "m1", caption: caption.replace(/\n\n/g, " \n"), permalink: "https://ig.test/p/1", timestamp }] }) });
+  await addReel({ day: "", id: `${new Date(Date.now() + 198e5).toISOString().slice(0, 10)}-1`, caption }); await put(env.DB, "dms", true);
+  await tick(env, 30); await tick(env, 30); const r = await one(env.DB, "SELECT * FROM reels"); assert.equal(r.status, "posted"); assert.equal(r.media_id, "m1");
+  assert.equal(ig.count(/POST 900\/media/), 0); await hook(comment("1")); assert.equal(ig.count(/messages/), 1);
+  assert.deepEqual(await (await post("/api/find")).json(), { found: 0 });
+});
 test("forged comment alerts are refused", async () => { await posted(); assert.equal((await hook(comment("1"), "wrong")).status, 401); });
 test("comments found by checking are answered once DMs are on", async () => {
   ig.stop(); ig = fakeInstagram({ "GET m1/comments": () => ({ data: [{ id: "7", text: "LINK", username: "u7", timestamp: new Date().toISOString() }] }) }); await posted(); assert.equal(ig.count(/messages/), 0);
@@ -69,5 +77,10 @@ test("the apply link counts people, not robots", async () => {
 });
 test("numbers and followers are saved", async () => { await posted(); await tick(env, 1); const s = await status(); assert.equal(s.views, 321); assert.equal(s.watch, 6400); assert.equal((await one(env.DB, "SELECT n FROM followers")).n, 42); });
 test("the Instagram token never leaks", async () => { const t = await (await call("/api/home", { headers: { cookie } })).text(); assert.ok(!t.includes("ig-token") && !t.includes("box")); assert.ok(!JSON.stringify(await settings(env.DB)).includes("ig-token")); assert.ok(ig.calls.every(c => !c.url.includes("ig-token"))); });
+test("voice totals need the token and show in the app", async () => {
+  const send = (b, h = up) => call("/api/ingest/usage", { method: "POST", body: JSON.stringify(b), headers: h }), good = { month: "2026-12", characters: 780, rupees: 2.34, limit: 100, key: "secret-thing" };
+  assert.equal((await send(good, {})).status, 401); assert.equal((await send({ ...good, rupees: "x" })).status, 400); assert.equal((await send(good)).status, 200);
+  const t = await (await call("/api/home", { headers: { cookie } })).text(); assert.equal(JSON.parse(t).settings.voice_usage.rupees, 2.34); assert.ok(!t.includes("secret-thing"));
+});
 test("webhook sign-up check", async () => { assert.equal(await (await call("/webhook?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=42")).text(), "42"); assert.equal((await call("/webhook?hub.mode=subscribe&hub.verify_token=no&hub.challenge=42")).status, 403); });
 test("keyword and times", () => { assert.ok(wants("LINK!", "LINK") && wants("send links", "LINK") && !wants("linkedin", "LINK")); const now = Date.parse("2026-12-23T03:30:00Z"); assert.equal(new Date(nextSlot(["08:30", "12:30"], [], now)).toISOString(), "2026-12-23T07:00:00.000Z"); assert.match(message({ closed: 1, company: "A", role: "B" }), /closed/); });

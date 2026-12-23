@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 JOBS = Path(os.environ.get("JOBREELS_JOBS", ROOT / "jobs"))
 REELS = Path(os.environ.get("JOBREELS_OUT", ROOT / "out"))
-DEFAULTS = {"max_years": 2, "keyword": "LINK", "page_name": "", "voice": "hf_alpha",
+DEFAULTS = {"max_years": 2, "keyword": "LINK", "page_name": "",
             "mix": {"hyderabad": 2, "india": 2, "international": 1},
             "ai_mode": "off", "ai_model": "haiku"}
 

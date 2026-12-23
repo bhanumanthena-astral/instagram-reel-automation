@@ -1,6 +1,7 @@
 // Turns an HTML reel into an MP4 with Chrome and ffmpeg. No packages needed (Node 22.4 or newer).
 //   node render/render.mjs <folder with index.html> <variables.json> <out.mp4> [--workers 3]
 //   node render/render.mjs <folder> <variables.json> <out folder> --stills 0.5,4,14     (quick look, JPEG only)
+// If the variables hold "duration" and "warp" [[real second, design second], ...], the design is stretched to fit the voice.
 // The page needs #root[data-duration][data-fps] and a paused GSAP timeline at window.__timelines.main.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -36,6 +37,7 @@ window.__reel={getVariables(){const d=JSON.parse(document.documentElement.getAtt
  for(const k in given)if(!(k in v))v[k]=given[k];
  document.querySelectorAll("[data-var-text]").forEach(e=>e.textContent=v[e.dataset.varText]??"");return v;},
  seek(t){document.querySelectorAll(".clip").forEach(e=>{const a=+e.dataset.start||0,b=a+(+e.dataset.duration||1e9);e.style.visibility=t>=a&&t<b?"visible":"hidden";});
+ const m=given.warp;if(m&&m.length>1){let i=1;while(i<m.length-1&&t>m[i][0])i++;const [a,x]=m[i-1],[b,y]=m[i];t=b>a?x+(y-x)*Math.min(1,Math.max(0,(t-a)/(b-a))):y;}
  window.__timelines.main.time(t,false);}};})()`;
 
 const profile = mkdtempSync(join(tmpdir(), "reel-chrome-")), frames = mkdtempSync(join(tmpdir(), "reel-frames-"));
@@ -74,6 +76,7 @@ try {
   }
 
   const first = await open(), info = await first.run("({d:+document.querySelector('#root').dataset.duration,f:+document.querySelector('#root').dataset.fps||30})"), began = Date.now();
+  if (Number(vars.duration) > 0) info.d = Number(vars.duration);      // the voice decides how long the reel is
   if (!(info.d >= 3 && info.d <= 90)) throw new Error("The reel must be 3 to 90 seconds long.");
   if (stills) {
     mkdirSync(out, { recursive: true });

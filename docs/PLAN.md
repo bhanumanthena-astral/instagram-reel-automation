@@ -6,8 +6,7 @@ This replaces the architecture, reels, posting and OpenReply parts of `SPEC.md`.
 | Time (India) | What happens | Where |
 |---|---|---|
 | about 4:40 am | Reads 20 companies' job feeds, keeps the suitable ones, picks 5 (2 Hyderabad, 2 rest of India, 1 abroad), saves an Excel file | GitHub Actions |
-| 5:30 am | Designs and renders 5 reels, checks the facts, sends them for approval | Claude cloud task |
-| Any time | "Make reels without the cloud designer" makes the ready-made reels, by hand or when scripts are added to `jobs/scripts/` | GitHub Actions |
+| When you ask | Makes the voice, designs each reel to fit it, checks the facts, sends them for approval | Claude, on this PC |
 | When you're up | You tick or cross each reel | The app |
 | 8:30, 12:30, 5:00, 7:30, 9:30 | Checks the job is still open, then posts | The app |
 | All day | Someone comments LINK, they get the apply link by DM | The app |
@@ -26,7 +25,6 @@ The reel shows the location but never the apply link. The link is the reason to 
 ### 1. GitHub
 1. Make an empty **private** repo called `jobreels`, then push this folder to it.
 2. Actions > "Find today's jobs" > Run workflow.
-3. Actions > "Make reels without the cloud designer" > Run workflow. This proves the voice and rendering work. Download the reel from the run's page.
 
 ### 2. Cloudflare
 1. Workers & Pages > Create > Import a repository > `jobreels`. **Root directory: `app`**. Deploy command: `npx wrangler deploy`.
@@ -51,11 +49,18 @@ The reel shows the location but never the apply link. The link is the reason to 
 6. Configure webhooks: address `https://YOUR-APP/webhook`, your `WEBHOOK_VERIFY_TOKEN`, field `comments`. Privacy, terms and data deletion pages are at `/privacy`, `/terms` and `/data-deletion`.
 7. In the app: Settings > Connect Instagram.
 
-### 4. Claude cloud
-1. At claude.ai/code, connect GitHub and allow the `jobreels` repo.
-2. New environment. Setup script: paste `cloud/setup.sh`. Variables: `APP_URL`, `INGEST_TOKEN`, `JOBREELS_VOICE=/opt/jobreels-voice`. Network: Full, or Limited with package managers plus your app's address and the careers sites.
-3. New scheduled task on that repo and environment, daily at 5:30 am India time, model Opus 5.6. Prompt: `Follow cloud/DAILY_PROMPT.md`.
-4. Put your own skills in `.claude/skills/` and your references in `references/`.
+### 4. Making reels
+Ask Claude in this project: `Make today's reels. Follow cloud/DAILY_PROMPT.md`. Voice is made only when you say so, because your key and spending record stay on this PC.
+
+| Command | What it does |
+|---|---|
+| `python -m pipeline.make voice 1` | Makes the voice for job 1 (costs about ₹0.40) |
+| `python -m pipeline.make preview 1` | Free look at the design, without voice |
+| `python -m pipeline.make template 1` | Makes the reel with the ready-made design |
+| `python -m pipeline.make upload 1` | Sends it to the app for your tick |
+| `python -m pipeline.voice usage` | Shows this month's voice cost |
+
+Limits: ₹100 a month and 5 new voiceovers a day, checked before every call. The spending record is `data/voice-usage.jsonl`. Don't delete it, or the limit starts again from zero.
 
 ### 5. Go live
 1. Press **Practice now** on one reel. It should end as "Practice passed".
@@ -73,6 +78,6 @@ Nobody can promise this. It depends on whether a few reels take off. Aim for 1,0
 - **Never:** bought followers, follow-for-follow, or DMs to people who didn't ask. These get pages restricted.
 
 ## Not proven yet
-- The voice, the cloud run, Cloudflare hosting, and every real Instagram call.
+- Every real Instagram call.
 - Whether Meta lets your new app publish and send DMs without review. Its docs allow it for accounts with a role on the app.
-- How much of your Claude plan 5 designed reels a day uses. If it's too much, use the GitHub backup for some.
+- How much of your Claude plan 5 designed reels a day uses.

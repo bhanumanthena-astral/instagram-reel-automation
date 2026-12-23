@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- "Pictogram" design. Rules of the look (sliding square-grid pattern in five tones, geometric pictograms, type in masks) and the palette values
+     come from the Pictogram Motion style in Lemo-Opuscar (MIT code, (c) 2026 SecondFirst Pty Ltd t/a LemoLab). All drawing here is our own.
+     Every scene starts at its spoken line: the page reads "cues" and "duration", so it needs no time map. -->
+<html data-composition-variables='[{"id":"company","type":"string","default":"Amazon"},{"id":"hook","type":"string","default":"Amazon wants 2028 graduates"},{"id":"role","type":"string","default":"SDE Intern"},{"id":"kind","type":"string","default":"Internship"},{"id":"who","type":"string","default":"2028 graduates, CS or related"},{"id":"skills","type":"string","default":"Python|Java|Algorithms"},{"id":"place","type":"string","default":"Hyderabad"},{"id":"place_more","type":"string","default":"and 4 more cities"},{"id":"checked","type":"string","default":"23 Dec"},{"id":"keyword","type":"string","default":"LINK"},{"id":"icon","type":"string","default":"code"},{"id":"colours","type":"string","default":"teal|navy|coral|sky|teal"}]'>
+<head><meta charset="utf-8"><style>
+@font-face{font-family:"Mona Sans";src:url(assets/fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%}
+body{margin:0;background:#00544c}canvas{display:block}</style></head>
+<body><div id="root" data-duration="13" data-fps="30"><canvas id="c" width="1080" height="1920"></canvas></div>
+<script>
+(async()=>{
+const v=window.__reel?window.__reel.getVariables():{},W=1080,H=1920,S=180,ROWS=11,CREAM="#fbf6ec",TAU=Math.PI*2;
+const PAL={navy:["#13254a","#1a3263","#24457d","#3b5e95","#5d7cad"],teal:["#00544c","#00685d","#0b7f70","#2e9686","#5fae9f"],sky:["#4b95c4","#61a5d0","#7ab6da","#97c7e3","#b8daeb"],coral:["#a93726","#c04731","#d75d43","#e2785c","#ea957a"]};
+const fg=k=>k==="sky"?"#0f2036":CREAM,hues=String(v.colours||"teal|navy|coral|sky|teal").split("|");
+const main=document.getElementById("c").getContext("2d"),mk=(w=W,h=H)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c;};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,out=t=>(t=cl(t))>=1?1:1-Math.pow(2,-10*t),io=t=>(t=cl(t))<=0?0:t>=1?1:t<.5?Math.pow(2,20*t-10)/2:(2-Math.pow(2,-20*t+10))/2,back=t=>{t=cl(t)-1;return t*t*(2.5*t+1.5)+1;};
+const rng=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+/* drawing helpers */
+const disc=(g,x,y,r,c)=>{if(r<=0)return;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();},ring=(g,x,y,r,w,c)=>{if(r<=0)return;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();};
+const bar=(g,x1,y1,x2,y2,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();},box=(g,x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,Math.max(0,w),Math.max(0,h),r);g.fill();};
+const line=(g,p,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin="round";g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();};
+/* the grid pattern: big discs over square cells, about half the cells with a small motif, five tones of one colour */
+const cache={};
+function pattern(hue,seed){const k=hue+seed;if(cache[k])return cache[k];const cols=8,c=mk(cols*S,ROWS*S),g=c.getContext("2d"),r=rng(seed*7919+13),T=PAL[hue],pick=()=>T[Math.floor(r()*5)];g.fillStyle=T[1];g.fillRect(0,0,c.width,c.height);
+ for(let i=0;i<15;i++){const x=Math.floor(r()*cols)*S,y=Math.floor(r()*ROWS)*S,t=pick();for(const o of[-cols*S,0,cols*S]){disc(g,x+o,y,S,t);if(i%3===0)disc(g,x+o,y,S*.5,T[(i+2)%5]);}}
+ for(let y=0;y<ROWS;y++)for(let x=0;x<cols;x++){if(r()>.5)continue;const a=pick();let b=pick();while(b===a)b=pick();g.save();g.beginPath();g.rect(x*S,y*S,S,S);g.clip();g.fillStyle=a;g.fillRect(x*S,y*S,S,S);g.translate((x+.5)*S,(y+.5)*S);g.rotate(Math.floor(r()*4)*Math.PI/2);const h=S/2;
+  switch(Math.floor(r()*8)){case 0:disc(g,-h,-h,S,b);break;case 1:disc(g,0,h,h,b);break;case 2:for(let i=4;i>0;i--)disc(g,-h,-h,S*i/4,i%2?a:b);break;case 3:for(let i=0;i<3;i++)for(let j=0;j<3;j++)disc(g,-60+i*60,-60+j*60,15,b);break;
+   case 4:for(let i=0;i<5;i++)box(g,-h+i*40,-h,20,S,0,b);break;case 5:disc(g,0,0,h*.8,b);disc(g,h*.35,-h*.2,h*.62,a);break;case 6:g.fillStyle=b;g.beginPath();g.moveTo(-h,-h);g.lineTo(h,-h);g.lineTo(-h,h);g.fill();break;default:disc(g,-h,0,h,b);disc(g,h,0,h,b);}
+  g.restore();}
+ return cache[k]=c;}
+function ground(g,hue,seed,t,strong){const p=pattern(hue,seed),w=p.width;for(let y=0;y<ROWS;y++){const dir=y%2?1:-1,jump=S*(out((t-.05-y*.018)/.5)-1)*dir*(strong?2:1);let x=(((dir*t*(strong?34:16)+jump+y*S*2)%w)+w)%w;for(const o of[-w,0])g.drawImage(p,0,y*S,w,S,x+o,y*S,w,S);if(x<W-w+w)g.drawImage(p,0,y*S,w,S,x,y*S,w,S);}
+ g.fillStyle=PAL[hue][hue==="sky"?2:1];g.globalAlpha=strong?.36:.8;g.fillRect(0,0,W,H);g.globalAlpha=1;}
+/* type */
+const font=(g,size,wt=900,wide=true)=>{g.font=`${wt} ${wide?"expanded":"normal"} ${size}px "Mona Sans"`;g.letterSpacing=(-size*.035).toFixed(1)+"px";};
+const fit=(g,text,max,size,wt,wide)=>{font(g,size,wt,wide);while(g.measureText(text).width>max&&size>38){size-=2;font(g,size,wt,wide);}return size;};
+function up(g,text,x,y,size,p,c,wt=900,wide=true){if(p<=0)return;font(g,size,wt,wide);g.save();g.beginPath();g.rect(0,y-size*.86,W,size*1.12);g.clip();g.fillStyle=c;g.fillText(text,x,y+size*1.1*(1-p));g.restore();}
+function wrap(g,text,max,size,rows,wt=900,wide=true){for(;size>44;size-=4){font(g,size,wt,wide);const L=[];let cur="";for(const w of text.split(/\s+/)){const n=(cur+" "+w).trim();if(g.measureText(n).width>max&&cur){L.push(cur);cur=w;}else cur=n;}L.push(cur);if(L.length<=rows&&L.every(l=>g.measureText(l).width<=max))return{L,size};}return{L:[text],size};}
+/* pictograms: one flat sign doing one thing. Origin is the middle of the stage, about 560 px wide */
+const ICON={
+ code(g,t,c,far){box(g,-250,-190,500,330,38,c);box(g,-216,-156,432,262,16,far);bar(g,-300,176,300,176,44,c);const L=[[-170,-104,150],[-120,-52,210],[-120,0,120],[-170,52,180]];L.forEach(([x,y,w],i)=>{const p=out((t-.35-i*.17)/.3);if(p>0)bar(g,x,y,x+w*p,y,24,c);});if(t%.5<.28)box(g,96,34,20,38,4,c);},
+ chip(g,t,c,far){for(let i=0;i<4;i++)for(const [a,b] of[[0,1],[0,-1],[1,0],[-1,0]]){const o=-120+i*80,p=out((t-.2-i*.07)/.3);a?bar(g,a*170,o,a*(170+90*p),o,30,c):bar(g,o,b*170,o,b*(170+90*p),30,c);}box(g,-190,-190,380,380,44,c);box(g,-112,-112,224,224,26,far);const k=back((t-.6)/.4);line(g,[[-52,4],[-14,44],[58,-40]].map(q=>q.map(n=>n*Math.max(.01,k))),30,c);},
+ data(g,t,c,far){[2,1,0].forEach((i,n)=>{const p=out((t-.1-n*.16)/.4),y=-140+i*130-420*(1-p);if(t<.1+n*.16)return;box(g,-210,y-46,420,96,46,c);disc(g,-140,y+2,17,far);disc(g,-84,y+2,17,far);const f=.5+.5*Math.sin(t*5+i*2);bar(g,20,y+2,40+110*f,y+2,20,far);});},
+ design(g,t,c,far){const p=out((t-.1)/.4),q=out((t-.28)/.4),r=out((t-.46)/.4);disc(g,-130,-70-300*(1-p),130,c);box(g,20,-200-300*(1-q),240,240,28,far);g.save();g.translate(30,150+300*(1-r));g.rotate(.2*Math.sin(t*2));g.fillStyle=c;g.beginPath();g.moveTo(0,-130);g.lineTo(140,110);g.lineTo(-140,110);g.closePath();g.fill();g.restore();},
+ people(g,t,c,far){const a=back((t-.15)/.4),b=back((t-.6)/.4);g.save();g.translate(-60,-90);g.scale(Math.max(.01,a),Math.max(.01,a));box(g,-200,-110,400,210,70,c);g.beginPath();g.moveTo(-130,80);g.lineTo(-150,170);g.lineTo(-40,90);g.fill();[-90,0,90].forEach((x,i)=>disc(g,x,-5-12*Math.max(0,Math.sin(t*6-i)),24,far));g.restore();if(b>.01){g.save();g.translate(90,130);g.scale(b,b);box(g,-160,-85,320,170,60,far);g.beginPath();g.moveTo(80,60);g.lineTo(120,150);g.lineTo(10,75);g.fill();line(g,[[-50,0],[-12,36],[58,-34]],28,c);g.restore();}},
+ bag(g,t,c,far){const y=-30*Math.abs(Math.sin(t*3.2))*Math.exp(-t*.7);g.translate(0,y);line(g,[[-85,-130],[-85,-205],[85,-205],[85,-130]],44,c);box(g,-250,-140,500,350,56,c);box(g,-250,10,500,20,0,far);box(g,-45,-20,90,80,18,far);},
+};
+function office(g,t,c,far){const h=back(t/.5);g.save();g.translate(0,260);g.scale(1,Math.max(.01,h));box(g,-190,-560,250,560,[24,24,0,0],c);box(g,60,-360,170,360,[0,24,0,0],far);for(let y=0;y<5;y++)for(let x=0;x<3;x++){const on=t>.45+((x*2+y*3)%7)*.11;box(g,-160+x*68,-520+y*88,46,56,8,on?far:"rgba(0,0,0,.14)");}for(let y=0;y<3;y++)box(g,92+(y%2)*52,-310+y*88,42,52,8,c);box(g,-96,-84,62,84,[31,31,0,0],far);g.restore();}
+function pin(g,t,c,far,hole){const p=cl(t/.32),y=-620*(1-p*p),sq=t>.32?1-.16*Math.exp(-(t-.32)*9)*Math.cos((t-.32)*26):1;for(let i=0;i<3;i++){const q=(t-.32-i*.32)/1.3;if(q>0&&q<1){g.save();g.translate(0,196);g.scale(1,.32);g.globalAlpha=1-q;ring(g,0,0,90+230*q,20,c);g.restore();}}g.globalAlpha=1;g.save();g.translate(0,190+y);g.scale(2-sq,sq);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-60,-110,-165,-170,-165,-290);g.arc(0,-290,165,Math.PI,0);g.bezierCurveTo(165,-170,60,-110,0,0);g.fill();disc(g,0,-290,66,hole);g.restore();}
+/* stage: a big disc in a neighbouring tone that slides together in bands, then the sign on it */
+const bufs={};
+function stage(g,hue,t,y,r,draw){const T=PAL[hue],b=bufs.s||(bufs.s=mk(W,900)),h=b.getContext("2d");h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,W,900);disc(h,540,450,r,T[hue==="sky"?4:3]);h.save();h.beginPath();h.arc(540,450,r,0,TAU);h.clip();const s=lerp(-900,1500,cl((t-.3)/1.4)),gr=h.createLinearGradient(s,0,s+320,200);gr.addColorStop(0,"rgba(255,255,255,0)");gr.addColorStop(.5,"rgba(255,255,255,.13)");gr.addColorStop(1,"rgba(255,255,255,0)");h.fillStyle=gr;h.fillRect(0,0,W,900);h.restore();h.save();h.translate(540,450);draw(h,Math.max(0,t-.12));h.restore();
+ for(let i=0;i<6;i++){const p=out((t-i*.03)/.42),x=(i%2?1:-1)*1100*(1-p);g.drawImage(b,0,i*150,W,150,x,y-450+i*150,W,150);}}
+const hud=(g,i,t,n,c)=>{for(let k=0;k<n;k++){const on=k===i,p=on?cl(t):k<i?1:0;g.globalAlpha=.28;box(g,72+k*80,250,68,12,6,c);g.globalAlpha=1;if(p>0)box(g,72+k*80,250,68*p,12,6,c);}font(g,38,750,false);g.letterSpacing="0px";g.fillStyle=c;const s="Open on "+v.checked;g.fillText(s,888-g.measureText(s).width,268);};
+/* scenes */
+const kw=String(v.keyword||"LINK").toUpperCase(),skills=String(v.skills||"").split("|").map(s=>s.trim()).filter(Boolean).slice(0,3),meera=new Image();meera.src="assets/meera.png";await new Promise(r=>{if(meera.complete)r();else meera.onload=meera.onerror=r;});
+const SC=[
+ (g,t,h)=>{const c=fg(h);const w=wrap(g,String(v.hook),816,196,4);const lh=w.size*.98,y0=372+w.size*.8;w.L.forEach((l,i)=>up(g,l,72,y0+i*lh,w.size,1,c));stage(g,h,t+.65,Math.max(1290,y0+w.L.length*lh+330),320,(q,k)=>(ICON[v.icon]||ICON.bag)(q,k,c,PAL[h][h==="sky"?1:0]));},
+ (g,t,h)=>{const c=fg(h),k=out((t-.05)/.35);font(g,46,800,false);g.letterSpacing="0px";const kw_=g.measureText(v.kind).width+56;box(g,72,356,kw_*k,78,39,c);if(k>.9){g.fillStyle=PAL[h][0];g.fillText(v.kind,100,411);}
+  const s=fit(g,String(v.company),816,270);up(g,v.company,72,470+s*.86,s,out((t-.08)/.4),c);const y=470+s*.98;const w=wrap(g,String(v.role),816,124,2,800,false);w.L.forEach((l,i)=>up(g,l,72,y+w.size*(1.06+i*1.04),w.size,out((t-.2-i*.08)/.4),c,800,false));stage(g,h,t,Math.max(1330,y+w.size*(1.3+(w.L.length-1)*1.04)+360),320,(q,k)=>office(q,k,c,PAL[h][0]));},
+ (g,t,h,d)=>{const c=fg(h);up(g,"Is this you?",72,372+116,fit(g,"Is this you?",816,144),out((t-.02)/.35),c);const rows=[String(v.who),...skills],gap=Math.min(.42,Math.max(.12,(d-.75)/rows.length));
+  rows.forEach((r,i)=>{const a=.16+i*gap,p=out((t-a)/.42);if(t<a)return;const y=560+i*196,x=(i%2?1:-1)*1150*(1-p);box(g,72+x,y,816,172,i===0?40:86,i===0?c:PAL[h][0]);const ink=i===0?PAL[h][0]:c,k=back((t-a-.16)/.3);disc(g,72+x+86,y+86,54,i===0?PAL[h][2]:c);if(k>.02)line(g,[[-24,2],[-7,20],[25,-18]].map(([u,w])=>[158+x+u*k,y+86+w*k]),15,i===0?c:PAL[h][0]);
+   const w=i===0?wrap(g,r,600,66,2,800,false):{L:[r],size:fit(g,r,600,86,850,true)};font(g,w.size,i===0?800:850,i!==0);g.fillStyle=ink;w.L.forEach((l,n)=>g.fillText(l,248+x,y+86+w.size*.35+(n-(w.L.length-1)/2)*w.size*1.05));});},
+ (g,t,h)=>{const c=fg(h);const s=fit(g,String(v.place),816,230);up(g,"Where?",72,440,84,out((t-.02)/.35),c,800,false);up(g,v.place,72,486+s*.84,s,out((t-.1)/.4),c);if(v.place_more)up(g,v.place_more,72,486+s*.98+88,84,out((t-.24)/.4),c,750,false);stage(g,h,t,1240,350,(q,k)=>{q.translate(0,30);pin(q,k,c,PAL[h][1],PAL[h][4]);});},
+ (g,t,h,d,f)=>{const c=fg(h);up(g,"Comment",72,470,fit(g,"Comment",816,150),out((t+.05)/.35),c);const n=kw.length,w=Math.min(196,(816-14*(n-1))/n);[...kw].forEach((l,i)=>{const p=back((t-.22-i*.085)/.32);if(t<.22+i*.085)return;const x=72+i*(w+14)+w/2,y=626;g.save();g.translate(x,y);g.scale(1,Math.max(.01,p));box(g,-w/2,-116,w,232,34,c);font(g,Math.min(190,w*1.02),900,true);g.letterSpacing="0px";g.fillStyle=PAL[h][0];const m=g.measureText(l).width;g.fillText(l,-m/2,68);g.restore();});
+  const q=back((t-1.0)/.4);if(q>.01){g.save();g.translate(72,800);g.scale(q,q);box(g,0,0,816,214,[12,54,54,54],PAL[h][0]);disc(g,112,107,64,c);g.save();g.translate(112,107);g.rotate(-.78);for(const s of[-1,1]){g.strokeStyle=PAL[h][0];g.lineWidth=14;g.beginPath();g.roundRect(s*21-26,-15,52,30,15);g.stroke();}g.restore();font(g,72,850,false);g.fillStyle=c;g.fillText("Apply link",210,100);font(g,48,650,false);g.fillText("sent to your DM",210,164);g.restore();}
+  const m=t-f,p=out(m/.45);if(m>0){const T=PAL[h];disc(g,540,1350,270*back(m/.4),T[3]);g.save();g.beginPath();g.rect(0,0,W,1350);g.arc(540,1350,270,0,Math.PI);g.clip();if(meera.width)g.drawImage(meera,240,1034+560*(1-p),600,600);g.restore();font(g,58,850,false);const s="Follow for daily jobs",z=g.measureText(s).width;box(g,540-z/2-40,1556,z+80,104,52,c);g.fillStyle=T[0];g.fillText(s,540-z/2,1628);}
+  else stage(g,h,t-.55,1370,250,(q,k)=>{q.scale(.8,.8);const z=k*1.6;line(q,[[-230,-20],[240,-190],[60,210],[-20,60],[-230,-20]],36,c);bar(q,-20,60,240,-190,30,c);});},
+];
+/* cues: when each line is spoken. The hook scene starts at 0 */
+let cues=Array.isArray(v.cues)&&v.cues.length===5?v.cues:null;const D=Number(v.duration)>0?Number(v.duration):13;if(!cues)cues=[.1,2.3,4,6.2,8.2].map((s,i,a)=>({start:s,end:(a[i+1]||D)-.2}));
+const start=cues.map((q,i)=>i?Math.max(0,q.start-.12):0),len=start.map((s,i)=>(start[i+1]??D)-s),follow=(cues[4].end-cues[4].start)*.7+cues[4].start-start[4]-.05;
+const A=mk(),B=mk();
+function scene(c,i,t){const g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;ground(g,hues[i],i+3,t,i===0||i===4?true:false);if(i===0||i===4){const gr=g.createLinearGradient(0,0,0,1150);gr.addColorStop(0,PAL[hues[i]][1]);gr.addColorStop(.72,PAL[hues[i]][1]+"d9");gr.addColorStop(1,PAL[hues[i]][1]+"00");g.fillStyle=gr;g.fillRect(0,0,W,1150);}hud(g,i,t/len[i],5,fg(hues[i]));SC[i](g,t,hues[i],len[i],follow);}
+const X=.3;
+function draw(t){let i=0;while(i<4&&t>=start[i+1])i++;const s=t-start[i];scene(A,i,s);if(i===0||s>=X){main.drawImage(A,0,0);return;}
+ scene(B,i-1,len[i-1]+s);const p=io(cl(s/X*.94+.06));main.drawImage(B,0,0);
+ if(i%2){for(let y=0;y<ROWS;y++){const d=y%2?1:-1,q=io(cl(p*1.25-(y%4)*.06)),x=d*W*(1-q);main.drawImage(B,0,y*S,W,S,-d*W*q,y*S,W,S);main.drawImage(A,0,y*S,W,S,x,y*S,W,S);}}
+ else if(i===2){for(let c=0;c<6;c++){const q=io(cl(p*1.3-c*.05)),d=c%2?1:-1;main.drawImage(A,c*S,0,S,H,c*S,d*H*(1-q),S,H);}}
+ else{main.save();main.beginPath();main.arc(540,1240,Math.max(1,p*1700),0,TAU);main.clip();main.drawImage(A,0,0);main.restore();}}
+await Promise.all(["900 expanded 100px","850 expanded 100px","850 100px","800 100px","750 100px","650 100px"].map(f=>document.fonts.load(f+' "Mona Sans"','Aa')));
+window.__timelines={main:{time:draw}};draw(.5);
+})().catch(e=>{setTimeout(()=>{throw e})});
+</script></body></html>

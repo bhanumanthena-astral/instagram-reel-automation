@@ -25,10 +25,16 @@ function card(r) {
   return box;
 }
 const empty = (h, p, ...more) => el("div", { class: "empty" }, el("h2", {}, h), el("p", {}, p), ...more);
+const voiceCost = u => {
+  if (!u) return [el("p", {}, "No voice cost has been sent here yet. It arrives with the next reel.")];
+  const month = new Date(Date.now() + 198e5).toISOString().slice(0, 7), used = u.month === month ? u.rupees : 0, chars = u.month === month ? u.characters : 0;
+  return [el("p", {}, el("b", {}, `₹${used.toFixed(2)} of ₹${num(u.limit)}`), " used this month"), el("meter", { min: 0, max: u.limit, value: used, high: u.limit * .8, "aria-label": "Voice budget used" }), el("p", { class: "sub" }, `${num(chars)} characters, before GST. New voice stops at the limit. Updated ${when(u.at)}.`)];
+};
 const PAGES = {
   today() {
     const l = data.reels.filter(r => r.status === "review"), look = data.reels.filter(r => r.status === "needs_check");
     return [el("h1", {}, l.length ? `${l.length} reel${l.length > 1 ? "s" : ""} to review` : "Nothing to review"), el("p", { class: "sub" }, "Approve books the next free time. Reject keeps it off Instagram."),
+      data.username && el("p", {}, el("button", { onclick: act(() => api("find", {}), d => d.found ? `Found ${d.found}. Comments on ${d.found > 1 ? "them" : "it"} get answered now` : "No new match. Use the reel's own caption when you post by hand") }, "I posted one by hand")),
       look.map(r => empty(`Did ${r.company}: ${r.role} go out?`, r.note, el("div", { class: "row" }, el("button", { class: "go", onclick: act(() => api(`reel/${r.id}/was_posted`, {}), "Found it on Instagram") }, "Yes, it's live"), el("button", { onclick: act(() => api(`reel/${r.id}/not_posted`, {}), "Back in review") }, "No, it isn't there")))),
       l.length ? el("div", { class: "deck" }, l.map(card)) : !look.length && empty("The next five are on their way", "New reels appear here after the daily run finishes.", el("a", { class: "btn", href: "/api/excel" }, "Download the latest jobs (Excel)"))];
   },
@@ -52,6 +58,7 @@ const PAGES = {
       el("section", { class: "set" }, el("h2", {}, "Instagram"), el("p", {}, data.username ? `Connected to @${data.username}` : "Not connected"), miss.length > 0 && el("p", { class: "note" }, `Still missing in Cloudflare: ${miss.join(", ")}`), s.webhook && el("p", { class: "sub" }, s.webhook === "on" ? "Comment alerts are on. New comments are also checked every 5 minutes." : `Comment alerts aren't on (${s.webhook}). New comments are still checked every 5 minutes.`), el("div", {}, el("button", { class: "go", onclick: act(() => api("connect", {}), d => `Connected to @${d.username}`) }, data.username ? "Connect again" : "Connect Instagram"))),
       el("section", { class: "set" }, el("h2", {}, "What goes live"), sw("practice", "Post to Instagram for real", "While this is off, approved reels go through a practice run and nothing is published.", "Turn on real posting? Approved reels will go out publicly at their times."), sw("dms", "Send the job link by DM", `When someone comments ${s.keyword}, they get the apply link once. Comments wait here while this is off.`, "Turn on DMs? People who commented in the last 7 days will start getting messages.")),
       el("form", { class: "set", onsubmit: async e => { e.preventDefault(); try { await api("settings", { slots: slots.value.split(",").map(x => x.trim()).filter(Boolean), keyword: word.value.trim(), goal: +goal.value, dm_per_hour: +cap.value }); say("Saved"); await load(); } catch (x) { say(x.message); } } }, el("h2", {}, "Posting"), el("label", { htmlFor: "slots" }, "Posting times in IST, separated by commas"), slots, el("label", { htmlFor: "word" }, "Comment word. Change it in settings.json on GitHub too"), word, el("label", { htmlFor: "cap" }, "Most DMs in an hour"), cap, el("label", { htmlFor: "goal" }, "Follower goal"), goal, el("div", {}, el("button", { class: "go" }, "Save posting settings"))),
+      el("section", { class: "set" }, el("h2", {}, "Voice cost"), ...voiceCost(s.voice_usage)),
       el("section", { class: "set" }, el("h2", {}, "Jobs file"), el("div", {}, el("a", { class: "btn", href: "/api/excel" }, "Download the latest jobs (Excel)"))),
       el("section", { class: "set" }, el("h2", {}, "What happened lately"), data.logs.length ? el("ul", { class: "log" }, data.logs.map(l => el("li", {}, `${when(l.at)}: ${l.text}`))) : el("p", {}, "Nothing yet."))];
   },

@@ -17,3 +17,4 @@ out/
 .wrangler/
 .dev.vars
 *.tmp
+voice-samples/

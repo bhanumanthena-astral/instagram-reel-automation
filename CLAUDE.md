@@ -12,3 +12,5 @@ The daily reel run follows `cloud/DAILY_PROMPT.md`.
 - The internal scraper source stays off until I confirm written permission.
 - Don't put any AI tool's name in captions, videos, app text or commit messages.
 - Never commit `.env`, tokens, `voice/`, `data/` or rendered videos other than `samples/`.
+- Voice: Sarvam `bulbul:v3`, speaker `ishita`, always. Make it only when I ask, never in tests or on a schedule. Never print the key in `.env`. Stop at the ₹100 monthly limit.
+- The page is "Jobs with Meera". Meera is a cartoon mascot, never presented as a real recruiter.
